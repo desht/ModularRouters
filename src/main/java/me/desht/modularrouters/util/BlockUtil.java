@@ -2,6 +2,7 @@ package me.desht.modularrouters.util;
 
 import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
 import me.desht.modularrouters.config.ConfigHolder;
+import me.desht.modularrouters.core.ModItems;
 import me.desht.modularrouters.logic.filter.Filter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,6 +29,12 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 public class BlockUtil {
+    private static final ThreadLocal<Boolean> SUPPRESS_PLACE_SOUND = new ThreadLocal<>();
+
+    public static boolean isPlaceSoundSuppressed() {
+        return Boolean.TRUE.equals(SUPPRESS_PLACE_SOUND.get());
+    }
+
     /**
      * Try to place the given item as a block in the world.  This will fail if the block currently at the
      * placement position isn't replaceable, or world physics disallows the new block from being placed.
@@ -56,12 +63,29 @@ public class BlockUtil {
             return null;
         }
 
+        boolean suppressSound = router.getUpgradeCount(ModItems.MUFFLER_UPGRADE.get()) > 0;
+        boolean prevSuppress = isPlaceSoundSuppressed();
+        if (suppressSound != prevSuppress) {
+            if (suppressSound) {
+                SUPPRESS_PLACE_SOUND.set(Boolean.TRUE);
+            } else {
+                SUPPRESS_PLACE_SOUND.remove();
+            }
+        }
         try {
             InteractionResult res = toPlace.useOn(useCtx);
             return res.indicateItemUse() ? world.getBlockState(pos) : null;
         } catch (Exception ignored) {
             // just in case some modded item has flawed placement logic...
             return null;
+        } finally {
+            if (suppressSound != prevSuppress) {
+                if (prevSuppress) {
+                    SUPPRESS_PLACE_SOUND.set(Boolean.TRUE);
+                } else {
+                    SUPPRESS_PLACE_SOUND.remove();
+                }
+            }
         }
     }
 
