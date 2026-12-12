@@ -202,7 +202,9 @@ publishing {
         register('mavenJava', MavenPublication) {
             artifactId = archive_base_name
             groupId = mod_group_id
-            version = "${mod_version}+mc${minecraft_version}${snapExt}" //from components.java
+            version = "${mod_version}+mc${minecraft_version}${snapExt}"
+            from components.java
+            artifact sourcesJar
         }
     }
     repositories {
@@ -231,19 +233,12 @@ test {
     enabled = false
 }
 
-Closure<ReleaseType> getReleaseType = { type ->
-    switch(type) {
-        case "alpha": return ReleaseType.ALPHA
-        case "beta": return ReleaseType.BETA
-        default: return ReleaseType.STABLE
-    }
-}
-
+def releaseType = ext.isAlpha ? ReleaseType.ALPHA : (ext.isBeta ? ReleaseType.BETA : ReleaseType.STABLE)
 publishMods {
     dryRun = providers.environmentVariable("CURSEFORGE_TOKEN").getOrNull() == null
     changelog = providers.environmentVariable("CHANGELOG").orElse("dryrun")
     version = mod_version
-    type = getReleaseType(relType)
+    type = releaseType
     file = jar.archiveFile
     displayName = "${mod_name} ${mod_version} MC-${minecraft_version}"
     modLoaders.add("neoforge")
@@ -256,9 +251,6 @@ publishMods {
         announcementTitle = "Download from Curseforge"
         client = true
         server = true
-//        optional {
-//            slug = "patchouli"
-//        }
     }
 
     modrinth {
