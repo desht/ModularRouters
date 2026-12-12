@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "modularrouters:flinger_module"
+        "recipes": "modularrouters:flinger_module"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

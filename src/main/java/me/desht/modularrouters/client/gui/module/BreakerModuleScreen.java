@@ -6,7 +6,7 @@ import me.desht.modularrouters.core.ModDataComponents;
 import me.desht.modularrouters.logic.compiled.CompiledBreakerModule;
 import me.desht.modularrouters.logic.compiled.CompiledBreakerModule.MatchType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
-public class BreakerModuleScreen extends ModuleScreen {
+public class BreakerModuleScreen extends AbstractModuleScreen<ModuleMenu> {
     private static final ItemStack BLOCK_STACK = new ItemStack(Blocks.IRON_BLOCK);
     private static final ItemStack ITEM_STACK = new ItemStack(Items.IRON_INGOT);
     private static final ItemStack[] STACKS = new ItemStack[] {
@@ -46,9 +46,9 @@ public class BreakerModuleScreen extends ModuleScreen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, GUI_TEXTURE, leftPos + 147, topPos + 20, BUTTON_XY.x(), BUTTON_XY.y(), 18, 18, 256, 256);  // match type "button" background
+        graphics.blit(GuiPipeline.TEXTURED, GUI_TEXTURE, leftPos + 147, topPos + 20, BUTTON_XY.x(), BUTTON_XY.y(), 18, 18, 256, 256);  // match type "button" background
     }
 }

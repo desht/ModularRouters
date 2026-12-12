@@ -21,7 +21,7 @@ import java.util.Arrays;
 
 import static me.desht.modularrouters.client.util.ClientUtil.xlate;
 
-public class VacuumModuleScreen extends ModuleScreen {
+public class VacuumModuleScreen extends AbstractModuleScreen<ModuleMenu> {
     private XPTypeButton xpb;
     private EjectButton ejb;
 
@@ -40,22 +40,22 @@ public class VacuumModuleScreen extends ModuleScreen {
         addRenderableWidget(ejb = new EjectButton(leftPos + 127, topPos + 64, settings.autoEject()));
 
         getMouseOverHelp().addHelpRegion(leftPos + 125, topPos + 16, leftPos + 187, topPos + 52,
-                "modularrouters.guiText.popup.xpVacuum", guiContainer -> xpb.visible);
+                "modularrouters.guiText.popup.xpVacuum", guiContainer -> xpb.isVisible());
         getMouseOverHelp().addHelpRegion(leftPos + 125, topPos + 52, leftPos + 187, topPos + 88,
-                "modularrouters.guiText.popup.xpVacuum.eject", guiContainer -> xpb.visible && ejb.visible);
+                "modularrouters.guiText.popup.xpVacuum.eject", guiContainer -> xpb.isVisible() && ejb.isVisible());
     }
 
     @Override
     protected void setupButtonVisibility() {
         super.setupButtonVisibility();
 
-        xpb.visible = augmentCounter.getAugmentCount(ModItems.XP_VACUUM_AUGMENT.get()) > 0;
-        ejb.visible = xpb.visible && !xpb.getState().isSolid();
+        xpb.setVisible(augmentCounter.getAugmentCount(ModItems.XP_VACUUM_AUGMENT.get()) > 0);
+        ejb.setVisible(xpb.isVisible() && !xpb.getState().isSolid());
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractLabels(graphics, mouseX, mouseY);
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        super.extractLabels(graphics);
         if (augmentCounter.getAugmentCount(ModItems.XP_VACUUM_AUGMENT.get()) > 0) {
             graphics.text(font, xlate("modularrouters.guiText.label.xpVacuum"), 127, 18, 0xFFFFFF);
             if (!xpb.getState().isSolid()) {
@@ -88,7 +88,7 @@ public class VacuumModuleScreen extends ModuleScreen {
             super.setState(newState);
 
             if (ejb != null) {
-                ejb.visible = this.visible && !xpb.getState().isSolid();
+                ejb.setVisible(isVisible() && !xpb.getState().isSolid());
             }
         }
 

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "modularrouters:security_upgrade"
+        "recipes": "modularrouters:security_upgrade"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

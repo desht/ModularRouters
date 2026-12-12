@@ -56,11 +56,11 @@ public class CompiledExtruderModule1 extends CompiledModule {
                 router.extractBuffer(1);
                 router.getExtensionData().putInt(NBT_EXTRUDER_DIST + dir, ++distance);
                 if (ConfigHolder.common.module.extruderSound.get()) {
-                    router.playSound(null, placePos,
-                            state.getBlock().getSoundType(state, world, placePos, null).getPlaceSound(),
-                            SoundSource.BLOCKS, 1.0f, 0.5f + distance * 0.1f);
+                    state.getSounds(world, placePos, null).placeSound().ifPresent(sound ->
+                            router.playSound(null, placePos, sound.value(),
+                                    SoundSource.BLOCKS, 1.0f, 0.5f + distance * 0.1f));
                 }
-                tryPushEntities(router.getLevel(), placePos, dir);
+                tryPushEntities(router.nonNullLevel(), placePos, dir);
                 return true;
             }
         } else if (!extend && distance > 0 && isRegulationOK(router, true)) {
@@ -76,9 +76,9 @@ public class CompiledExtruderModule1 extends CompiledModule {
             if (BlockUtil.tryBreakBlock(router, world, breakPos, getFilter(), pickaxe, false)) {
                 router.getExtensionData().putInt(NBT_EXTRUDER_DIST + dir, --distance);
                 if (ConfigHolder.common.module.extruderSound.get()) {
-                    router.playSound(null, breakPos,
-                            oldBlock.getSoundType(oldState, world, breakPos, null).getBreakSound(),
-                            SoundSource.BLOCKS, 1.0f, 0.5f + distance * 0.1f);
+                    oldState.getSounds(world, breakPos, null).breakSound().ifPresent(sound ->
+                            router.playSound(null, breakPos, sound.value(),
+                                    SoundSource.BLOCKS, 1.0f, 0.5f + distance * 0.1f));
                 }
                 return true;
             }
@@ -92,7 +92,7 @@ public class CompiledExtruderModule1 extends CompiledModule {
         }
         Vec3 v = Vec3.atLowerCornerOf(facing.getUnitVec3i()).scale(BASE_PUSH_STRENGTH + pushingAugments * AUGMENT_BOOST);
         for (Entity entity : world.getEntitiesOfClass(Entity.class, new AABB(placePos))) {
-            if (entity.getPistonPushReaction() != PushReaction.IGNORE) {
+            if (entity.getPistonPushReaction() != PushReaction.IGNORE_ENTITY) {
                 entity.setDeltaMovement(v);
                 entity.setOnGround(false);
                 entity.horizontalCollision = false;

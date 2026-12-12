@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "modularrouters:dropper_module"
+        "recipes": "modularrouters:dropper_module"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "modularrouters:pickup_delay_augment"
+        "recipes": "modularrouters:pickup_delay_augment"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

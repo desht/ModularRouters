@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "modularrouters:range_down_from_up"
+        "recipes": "modularrouters:range_down_from_up"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

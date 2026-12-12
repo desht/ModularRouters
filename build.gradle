@@ -5,8 +5,17 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.140'
-    id "me.modmuss50.mod-publish-plugin" version "1.1.0"
+    id 'net.neoforged.moddev' version '2.0.150'
+    id "me.modmuss50.mod-publish-plugin" version "2.2.1"
+}
+
+tasks.named('wrapper', Wrapper).configure {
+    // Define wrapper values here so as to not have to always do so when updating gradlew.properties.
+    // Switching this to Wrapper.DistributionType.ALL will download the full gradle sources that comes with
+    // documentation attached on cursor hover of gradle classes and methods. However, this comes with increased
+    // file size for Gradle. If you do switch this to ALL, run the Gradle wrapper task twice afterwards.
+    // (Verify by checking gradle/wrapper/gradle-wrapper.properties to see if distributionUrl now points to `-all`)
+    distributionType = Wrapper.DistributionType.BIN
 }
 
 ext.releaseTag = providers.environmentVariable("TAG").orElse("").toString()
@@ -37,6 +46,7 @@ repositories {
         content {
             includeGroup "vazkii.patchouli"
             includeGroup "mezz.jei"
+            includeGroup "net.mezzdev.config"
         }
     }
     maven {
@@ -158,17 +168,17 @@ dependencies {
         transitive = false
     }
 
-    localImplementation "curse.maven:jade-324717:${jade_curse_id}"
+    compileOnly "curse.maven:jade-324717:${jade_curse_id}"
 
     compileOnly "vazkii.patchouli:Patchouli:${patchouli_version}:api"
 //    runtimeOnly "vazkii.patchouli:Patchouli:${patchouli_version}"
 
     compileOnly "dev.ftb.mods:ftb-filter-system-neoforge:${ffs_version}" transitive false
 
-    compileOnly "mezz.jei:jei-26.1.2-common-api:${jei_version}"
-    compileOnly "mezz.jei:jei-26.1.2-neoforge-api:${jei_version}"
-//    runtimeOnly "mezz.jei:jei-26.1.2-common:${jei_version}"
-//    runtimeOnly "mezz.jei:jei-26.1.2-neoforge:${jei_version}"
+    compileOnly "mezz.jei:jei-26.4-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-26.4-neoforge-api:${jei_version}"
+    runtimeOnly "mezz.jei:jei-26.4-common:${jei_version}"
+    runtimeOnly "mezz.jei:jei-26.4-neoforge:${jei_version}"
 }
 
 tasks.withType(ProcessResources).configureEach {
@@ -244,6 +254,8 @@ publishMods {
         minecraftVersions.add(minecraft_version)
         projectSlug = "modular-routers"
         announcementTitle = "Download from Curseforge"
+        client = true
+        server = true
 //        optional {
 //            slug = "patchouli"
 //        }

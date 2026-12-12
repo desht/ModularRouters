@@ -7,6 +7,7 @@ import me.desht.modularrouters.container.AbstractSmartFilterMenu;
 import me.desht.modularrouters.item.MRBaseItem;
 import me.desht.modularrouters.util.MFLocator;
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -19,8 +20,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
-
 import org.jspecify.annotations.Nullable;
+
 import java.util.function.Consumer;
 
 public abstract class SmartFilterItem extends MRBaseItem {
@@ -66,7 +67,7 @@ public abstract class SmartFilterItem extends MRBaseItem {
         SmartFilterItem filter = (SmartFilterItem) stack.getItem();
         MFLocator loc = MFLocator.heldFilter(hand);
         if (player instanceof ServerPlayer sp && filter.hasMenu()) {
-            sp.openMenu(new FilterMenuProvider(player, loc), loc::toNetwork);
+            sp.openMenu(new FilterMenuProvider(player, loc));
         } else if (world.isClientSide() && !hasMenu()) {
             FilterScreenFactory.openFilterGui(loc);
         }
@@ -80,6 +81,11 @@ public abstract class SmartFilterItem extends MRBaseItem {
         public FilterMenuProvider(Player player, MFLocator loc) {
             this.loc = loc;
             this.filterStack = loc.getTargetItem(player);
+        }
+
+        @Override
+        public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+            loc.toNetwork(buffer);
         }
 
         @Override

@@ -10,7 +10,7 @@ import me.desht.modularrouters.logic.compiled.CompiledPlayerModule;
 import me.desht.modularrouters.logic.compiled.CompiledPlayerModule.Section;
 import me.desht.modularrouters.logic.settings.TransferDirection;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -18,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
-public class PlayerModuleScreen extends ModuleScreen {
+public class PlayerModuleScreen extends AbstractModuleScreen<ModuleMenu> {
     private static final ItemStack MAIN_INV_STACK = new ItemStack(Blocks.CHEST);
     private static final ItemStack MAIN_NO_HOTBAR_INV_STACK = new ItemStack(Blocks.BARREL);
     private static final ItemStack ARMOUR_STACK = new ItemStack(Items.DIAMOND_CHESTPLATE);
@@ -49,10 +49,10 @@ public class PlayerModuleScreen extends ModuleScreen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, GUI_TEXTURE, leftPos + 167, topPos + 31, BUTTON_XY.x(), BUTTON_XY.y(), 18, 18, 256, 256);  // section "button" background
+        graphics.blit(GuiPipeline.TEXTURED, GUI_TEXTURE, leftPos + 167, topPos + 31, BUTTON_XY.x(), BUTTON_XY.y(), 18, 18, 256, 256);  // section "button" background
 
         graphics.item(ROUTER_STACK, leftPos + 128, topPos + 32);
     }

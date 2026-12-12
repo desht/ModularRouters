@@ -8,7 +8,7 @@ import me.desht.modularrouters.core.ModDataComponents;
 import me.desht.modularrouters.logic.compiled.CompiledDetectorModule;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.network.chat.Component;
@@ -20,7 +20,7 @@ import org.apache.commons.lang3.Range;
 
 import static me.desht.modularrouters.client.util.ClientUtil.xlate;
 
-public class DetectorModuleScreen extends ModuleScreen {
+public class DetectorModuleScreen extends AbstractModuleScreen<ModuleMenu> {
     private static final ItemStack redstoneStack = new ItemStack(Items.REDSTONE);
 
     private boolean isStrong;
@@ -58,10 +58,10 @@ public class DetectorModuleScreen extends ModuleScreen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         // text entry field background - super has already bound the correct texture
-        graphics.blit(RenderPipelines.GUI_TEXTURED, GUI_TEXTURE, leftPos + 148, topPos + 16, SMALL_TEXTFIELD_XY.x(), SMALL_TEXTFIELD_XY.y(), 21, 14, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, GUI_TEXTURE, leftPos + 148, topPos + 16, SMALL_TEXTFIELD_XY.x(), SMALL_TEXTFIELD_XY.y(), 21, 14, 256, 256);
     }
 
     @Override

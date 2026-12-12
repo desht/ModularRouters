@@ -4,7 +4,7 @@ import me.desht.modularrouters.client.util.GuiUtil;
 import me.desht.modularrouters.client.util.XYPoint;
 import me.desht.modularrouters.util.MiscUtil;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.gui.widget.ExtendedButton;
@@ -17,15 +17,15 @@ public abstract class TexturedButton extends ExtendedButton {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor graphics) {
         if (this.visible) {
-            this.isHovered = mouseX >= this.getX() && mouseY >= this.getY() && mouseX < this.getX() + this.width && mouseY < this.getY() + this.height;
+            this.isHovered = graphics.mouseX() >= this.getX() && graphics.mouseY() >= this.getY() && graphics.mouseX() < this.getX() + this.width && graphics.mouseY() < this.getY() + this.height;
             int i = getYImage(isHovered);
             if (drawStandardBackground()) {
-                graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.getX(), this.getY(), i * 16, 0, this.width, this.height, 256, 256);
+                graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.getX(), this.getY(), i * 16, 0, this.width, this.height, 256, 256);
             }
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.getX(), this.getY(), getTextureX(), getTextureY(), this.width, this.height, 256, 256);
-            if (isHoveredOrFocused()) {
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.getX(), this.getY(), getTextureX(), getTextureY(), this.width, this.height, 256, 256);
+            if (isHovered() || isFocused()) {
                 GuiUtil.drawFrame(graphics, this, 0xffffffff);
             }
         }

@@ -10,7 +10,7 @@ import me.desht.modularrouters.item.module.FlingerModule;
 import me.desht.modularrouters.logic.compiled.CompiledFlingerModule;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.network.chat.Component;
@@ -18,7 +18,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 import static me.desht.modularrouters.client.util.ClientUtil.xlate;
 
-public class FlingerModuleScreen extends ModuleScreen {
+public class FlingerModuleScreen extends AbstractModuleScreen<ModuleMenu> {
     private FloatTextField speedField;
     private FloatTextField pitchField;
     private FloatTextField yawField;
@@ -67,12 +67,12 @@ public class FlingerModuleScreen extends ModuleScreen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, GUI_TEXTURE, leftPos + 148, topPos + 16, LARGE_TEXTFIELD_XY.x(), LARGE_TEXTFIELD_XY.y(), 35, 14, 256, 256);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, GUI_TEXTURE, leftPos + 148, topPos + 34, LARGE_TEXTFIELD_XY.x(), LARGE_TEXTFIELD_XY.y(), 35, 14, 256, 256);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, GUI_TEXTURE, leftPos + 148, topPos + 52, LARGE_TEXTFIELD_XY.x(), LARGE_TEXTFIELD_XY.y(), 35, 14, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, GUI_TEXTURE, leftPos + 148, topPos + 16, LARGE_TEXTFIELD_XY.x(), LARGE_TEXTFIELD_XY.y(), 35, 14, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, GUI_TEXTURE, leftPos + 148, topPos + 34, LARGE_TEXTFIELD_XY.x(), LARGE_TEXTFIELD_XY.y(), 35, 14, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, GUI_TEXTURE, leftPos + 148, topPos + 52, LARGE_TEXTFIELD_XY.x(), LARGE_TEXTFIELD_XY.y(), 35, 14, 256, 256);
     }
 
     @Override

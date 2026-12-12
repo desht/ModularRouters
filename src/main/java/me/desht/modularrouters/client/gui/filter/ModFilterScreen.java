@@ -3,13 +3,13 @@ package me.desht.modularrouters.client.gui.filter;
 import com.google.common.collect.Lists;
 import me.desht.modularrouters.client.gui.filter.Buttons.DeleteButton;
 import me.desht.modularrouters.client.gui.widgets.button.BackButton;
-import me.desht.modularrouters.container.AbstractSmartFilterMenu;
+import me.desht.modularrouters.container.ModFilterMenu;
 import me.desht.modularrouters.item.smartfilter.ModFilter;
 import me.desht.modularrouters.network.messages.FilterUpdateMessage;
 import me.desht.modularrouters.util.MiscUtil;
 import me.desht.modularrouters.util.ModNameCache;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -22,7 +22,7 @@ import java.util.*;
 
 import static me.desht.modularrouters.client.util.ClientUtil.xlate;
 
-public class ModFilterScreen extends AbstractFilterContainerScreen {
+public class ModFilterScreen extends AbstractFilterContainerScreen<ModFilterMenu> {
     private static final Identifier TEXTURE_LOCATION = MiscUtil.RL("textures/gui/modfilter.png");
 
     private static final int GUI_WIDTH = 176;
@@ -35,7 +35,7 @@ public class ModFilterScreen extends AbstractFilterContainerScreen {
     private String modId = "";
     private String modName = "";
 
-    public ModFilterScreen(AbstractSmartFilterMenu container, Inventory inv, Component displayName) {
+    public ModFilterScreen(ModFilterMenu container, Inventory inv, Component displayName) {
         super(container, inv, displayName, GUI_WIDTH, GUI_HEIGHT);
 
         mods.addAll(ModFilter.getModList(filterStack));
@@ -73,12 +73,12 @@ public class ModFilterScreen extends AbstractFilterContainerScreen {
 
     private void updateDeleteButtonVisibility() {
         for (int i = 0; i < deleteButtons.size(); i++) {
-            deleteButtons.get(i).visible = i < mods.size();
+            deleteButtons.get(i).setVisible(i < mods.size());
         }
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         Component txt = filterStack.getHoverName().copy().append(" ").append(
                 menu.getRouter() != null ? xlate("modularrouters.guiText.label.installed") : Component.empty()
         );
@@ -109,10 +109,10 @@ public class ModFilterScreen extends AbstractFilterContainerScreen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE_LOCATION, leftPos, topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE_LOCATION, leftPos, topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
     }
 
     @Override

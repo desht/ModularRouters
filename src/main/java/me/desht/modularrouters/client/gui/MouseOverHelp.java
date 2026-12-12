@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.client.event.ContainerScreenEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -115,11 +115,11 @@ public class MouseOverHelp {
     }
 
     @SubscribeEvent
-    public static void drawMouseOver(ContainerScreenEvent.Render.Foreground event) {
+    public static void drawMouseOver(ScreenEvent.Render.Foreground event) {
         // using an event ensures this is done after all subclass drawing is done
         // otherwise help region highlights can obscure text
-        if (event.getContainerScreen() instanceof IMouseOverHelpProvider provider) {
-            provider.getMouseOverHelp().onMouseOver(event.getGuiGraphics(), event.getMouseX(), event.getMouseY());
+        if (event.getScreen() instanceof IMouseOverHelpProvider provider) {
+            provider.getMouseOverHelp().onMouseOver(event.getGuiGraphics(), event.getGuiGraphics().mouseX(), event.getGuiGraphics().mouseY());
         }
     }
 

@@ -4,7 +4,7 @@ import me.desht.modularrouters.core.ModBlockEntities;
 import me.desht.modularrouters.util.Scheduler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -105,7 +105,7 @@ public class TemplateFrameBlockEntity extends BlockEntity implements ICamouflage
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider provider) {
         CompoundTag compound = new CompoundTag();
         compound.putInt("x", worldPosition.getX());
         compound.putInt("y", worldPosition.getY());

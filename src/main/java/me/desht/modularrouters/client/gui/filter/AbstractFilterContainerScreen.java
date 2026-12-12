@@ -1,5 +1,6 @@
 package me.desht.modularrouters.client.gui.filter;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import me.desht.modularrouters.client.gui.IResyncableGui;
 import me.desht.modularrouters.client.util.ClientUtil;
 import me.desht.modularrouters.container.AbstractSmartFilterMenu;
@@ -11,13 +12,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
-import org.lwjgl.glfw.GLFW;
 
-public abstract class AbstractFilterContainerScreen extends AbstractContainerScreen<AbstractSmartFilterMenu> implements IResyncableGui {
+public abstract class AbstractFilterContainerScreen<T extends AbstractSmartFilterMenu> extends AbstractContainerScreen<T> implements IResyncableGui {
     protected final String title;
     protected final ItemStack filterStack;
 
-    AbstractFilterContainerScreen(AbstractSmartFilterMenu container, Inventory inv, Component displayName, int width, int height) {
+    AbstractFilterContainerScreen(T container, Inventory inv, Component displayName, int width, int height) {
         super(container, inv, displayName, width, height);
 
         this.filterStack = container.getFilterStack();
@@ -42,7 +42,7 @@ public abstract class AbstractFilterContainerScreen extends AbstractContainerScr
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if ((event.key() == GLFW.GLFW_KEY_ESCAPE || ClientUtil.isInvKey(event.key()))) {
+        if ((event.key() == InputConstants.KEY_ESCAPE || ClientUtil.isInvKey(event.key()))) {
             // Intercept ESC/E and immediately reopen the previous GUI, if any
             if (closeGUI()) return true;
         }

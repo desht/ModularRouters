@@ -9,14 +9,12 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-
 import static me.desht.modularrouters.container.Layout.SLOT_X_SPACING;
 import static me.desht.modularrouters.container.Layout.SLOT_Y_SPACING;
 
 public abstract class AbstractInvSmartFilterMenu extends AbstractSmartFilterMenu {
     private static final int PLAYER_INV_X = 8;
     private static final int PLAYER_INV_Y = 162;
-    private static final int PLAYER_HOTBAR_Y = 220;
 
     public final GhostItemHandler handler;
 
@@ -26,19 +24,9 @@ public abstract class AbstractInvSmartFilterMenu extends AbstractSmartFilterMenu
         handler = new GhostItemHandler(1);
 
         // slot for the ghost item
-        addSlot(new FilterSlot(handler, 0, 7, 19));
+        addSlot(new FilterSlot(handler, 0, 7, 19, Slot.Section.CONTAINER));
 
-        // player's main inventory - uses default locations for standard inventory texture file
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 9; j++) {
-                this.addSlot(new Slot(invPlayer, j + i * 9 + 9, PLAYER_INV_X + j * SLOT_X_SPACING, PLAYER_INV_Y + i * SLOT_Y_SPACING));
-            }
-        }
-
-        // player's hotbar - uses default locations for standard action bar texture file
-        for (int i = 0; i < 9; i++) {
-            this.addSlot(new Slot(invPlayer, i, PLAYER_INV_X + i * SLOT_X_SPACING, PLAYER_HOTBAR_Y));
-        }
+        addPlayerSlots(invPlayer, PLAYER_INV_X, PLAYER_INV_Y);
     }
 
     @Override

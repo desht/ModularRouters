@@ -3,7 +3,7 @@ package me.desht.modularrouters.client.gui.filter;
 import me.desht.modularrouters.client.gui.widgets.button.BackButton;
 import me.desht.modularrouters.client.gui.widgets.button.TexturedButton;
 import me.desht.modularrouters.client.util.XYPoint;
-import me.desht.modularrouters.container.AbstractSmartFilterMenu;
+import me.desht.modularrouters.container.BulkItemFilterMenu;
 import me.desht.modularrouters.item.module.ModuleItem;
 import me.desht.modularrouters.logic.compiled.CompiledModule;
 import me.desht.modularrouters.network.messages.BulkFilterUpdateMessage;
@@ -12,8 +12,8 @@ import me.desht.modularrouters.util.MFLocator;
 import me.desht.modularrouters.util.MiscUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -25,13 +25,13 @@ import java.util.function.Consumer;
 
 import static me.desht.modularrouters.client.util.ClientUtil.*;
 
-public class BulkItemFilterScreen extends AbstractFilterContainerScreen {
+public class BulkItemFilterScreen extends AbstractFilterContainerScreen<BulkItemFilterMenu> {
     private static final Identifier TEXTURE_LOCATION = MiscUtil.RL("textures/gui/bulkitemfilter.png");
 
     private static final int GUI_WIDTH = 176;
     private static final int GUI_HEIGHT = 233;
 
-    public BulkItemFilterScreen(AbstractSmartFilterMenu container, Inventory inventory, Component displayName) {
+    public BulkItemFilterScreen(BulkItemFilterMenu container, Inventory inventory, Component displayName) {
         super(container, inventory, displayName, GUI_WIDTH, GUI_HEIGHT);
     }
 
@@ -66,15 +66,15 @@ public class BulkItemFilterScreen extends AbstractFilterContainerScreen {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(font, title, this.imageWidth / 2 - font.width(title) / 2, 8, 0xFF404040, false);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE_LOCATION, leftPos, topPos, 0, 0, GUI_WIDTH, GUI_HEIGHT, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE_LOCATION, leftPos, topPos, 0, 0, GUI_WIDTH, GUI_HEIGHT, 256, 256);
     }
 
     static class ClearButton extends Buttons.DeleteButton {

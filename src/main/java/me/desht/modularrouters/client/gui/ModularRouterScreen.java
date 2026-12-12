@@ -17,13 +17,14 @@ import me.desht.modularrouters.network.messages.RouterSettingsMessage;
 import me.desht.modularrouters.util.MFLocator;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -78,12 +79,13 @@ public class ModularRouterScreen extends AbstractContainerScreen<RouterMenu> imp
         addRenderableWidget(energyDirButton = new EnergyDirectionButton(this.leftPos - 8, this.topPos + 40, router.getEnergyDirection()));
         addRenderableWidget(energyWidget = new EnergyWidget(this.leftPos - 22, this.topPos + 15, router.getEnergyStorage()));
         addRenderableWidget(energyWarning = new EnergyWarningButton(this.leftPos + 4, this.topPos + 4));
-        energyWidget.visible = energyDirButton.visible = router.getEnergyCapacity() > 0;
-        energyWarning.visible = false;
+        energyDirButton.setVisible(router.getEnergyCapacity() > 0);
+        energyWidget.setVisible(energyDirButton.isVisible());
+        energyWarning.setVisible(false);
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         MutableComponent title = xlate("block.modularrouters.modular_router");
         graphics.text(font, title, this.imageWidth / 2 - font.width(title) / 2, LABEL_YPOS, 0xFF404040, false);
         graphics.text(font, xlate("modularrouters.guiText.label.buffer"), 8, BUFFER_LABEL_YPOS, 0xFF404040, false);
@@ -93,12 +95,12 @@ public class ModularRouterScreen extends AbstractContainerScreen<RouterMenu> imp
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE_LOCATION, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE_LOCATION, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
         if (menu.getRouter().getEnergyCapacity() > 0) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE_LOCATION, leftPos - 27, topPos, 180, 0, 32, 100, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE_LOCATION, leftPos - 27, topPos, 180, 0, 32, 100, 256, 256);
         }
     }
 
@@ -125,19 +127,23 @@ public class ModularRouterScreen extends AbstractContainerScreen<RouterMenu> imp
         }
 
         boolean hasEnergyUpgrade = menu.getRouter().getEnergyCapacity() > 0;
-        energyWidget.visible = hasEnergyUpgrade;
+        energyWidget.setVisible(hasEnergyUpgrade);
         ItemStack bufferStack = getMenu().getSlot(RouterMenu.TE_FIRST_SLOT).getItem();
-        energyDirButton.visible = hasEnergyUpgrade
+        energyDirButton.setVisible(hasEnergyUpgrade
                 && !bufferStack.isEmpty()
-                && bufferStack.getCapability(Capabilities.Energy.ITEM, ItemAccess.forStack(bufferStack)) != null;
+                && bufferStack.getCapability(Capabilities.Energy.ITEM, ItemAccess.forStack(bufferStack)) != null);
 
         energyWarning.setX(hasEnergyUpgrade ? leftPos - 22 : leftPos + 4);
         energyWarning.tick();
     }
 
     private boolean handleModuleConfig() {
-        Slot slot = getHoveredSlot();
-        if (slot == null || !(slot.getItem().getItem() instanceof ModuleItem) || slot.index < MODULE_START || slot.index > MODULE_END) {
+        SlotWidget sw = getHoveredSlot();
+        if (sw == null) {
+            return false;
+        }
+        Slot slot = sw.slot();
+        if (!(slot.getItem().getItem() instanceof ModuleItem) || slot.index < MODULE_START || slot.index > MODULE_END) {
             return false;
         }
         MFLocator locator = MFLocator.moduleInRouter(menu.getRouter().getBlockPos(), slot.index - MODULE_START);
@@ -153,6 +159,10 @@ public class ModularRouterScreen extends AbstractContainerScreen<RouterMenu> imp
         router.setEcoMode(ecoButton.isToggled());
         router.setEnergyDirection(energyDirButton.getState());
         ClientPacketDistributor.sendToServer(RouterSettingsMessage.forRouter(router));
+    }
+
+    public boolean isHoveringModuleSlot() {
+        return getHoveredSlot() != null && getHoveredSlot().slot() instanceof RouterMenu.InstalledModuleSlot;
     }
 
     public List<Rect2i> getExtraArea() {

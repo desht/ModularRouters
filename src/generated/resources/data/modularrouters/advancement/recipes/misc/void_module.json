@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "modularrouters:void_module"
+        "recipes": "modularrouters:void_module"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

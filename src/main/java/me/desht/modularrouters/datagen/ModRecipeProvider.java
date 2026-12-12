@@ -5,13 +5,16 @@ import me.desht.modularrouters.core.ModItems;
 import me.desht.modularrouters.recipe.GuideBookRecipe;
 import me.desht.modularrouters.recipe.PickaxeModuleRecipe;
 import me.desht.modularrouters.recipe.ResetModuleRecipe;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.MultiRegistryBootstrap;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BlockItemTagId;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -23,13 +26,29 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 
 import java.util.Arrays;
-import java.util.concurrent.CompletableFuture;
+import java.util.Set;
 
 import static me.desht.modularrouters.util.MiscUtil.RL;
 
 public class ModRecipeProvider extends RecipeProvider {
-    public ModRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-        super(registries, output);
+    protected ModRecipeProvider(BootstrapContext<Recipe<?>> recipeOutput, BootstrapContext<Advancement> advancementOutput) {
+        super(recipeOutput, advancementOutput);
+    }
+
+    public static MultiRegistryBootstrap create() {
+        return new MultiRegistryBootstrap() {
+            @Override
+            public Set<ResourceKey<? extends Registry<?>>> requestedRegistries() {
+                // Return the registries we are adding entries to.
+                return Set.of(Registries.RECIPE, Registries.ADVANCEMENT);
+            }
+
+            @Override
+            public void run(MultiRegistryBootstrap.BootstrapGetter registries) {
+                // Run the recipe provider.
+                new ModRecipeProvider(registries.get(Registries.RECIPE), registries.get(Registries.ADVANCEMENT)).buildRecipes();
+            }
+        };
     }
 
     private static ResourceKey<Recipe<?>> withName(String name) {
@@ -72,7 +91,7 @@ public class ModRecipeProvider extends RecipeProvider {
         ).save(output);
 
         shapeless(ModItems.MIMIC_AUGMENT.get(), ModItems.AUGMENT_CORE.get(),
-                ModItems.AUGMENT_CORE.get(), Tags.Items.OBSIDIANS, Tags.Items.DUSTS_REDSTONE, Tags.Items.DUSTS_GLOWSTONE
+                ModItems.AUGMENT_CORE.get(), Tags.BlockItems.OBSIDIANS, Tags.Items.DUSTS_REDSTONE, Tags.Items.DUSTS_GLOWSTONE
         ).save(output);
 
         shaped(ModItems.REDSTONE_AUGMENT.get(), ModItems.AUGMENT_CORE.get(),
@@ -136,7 +155,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
         shaped(ModItems.FLUID_MODULE.get(), ModItems.BLANK_MODULE.get(),
                 " C /GMG",
-                'G', Tags.Items.GLASS_BLOCKS,
+                'G', Tags.BlockItems.GLASS_BLOCKS,
                 'C', Items.CAULDRON,
                 'M', ModItems.BLANK_MODULE.get()
         ).save(output);
@@ -177,7 +196,7 @@ public class ModRecipeProvider extends RecipeProvider {
         ).save(output);
 
         shapeless(ModItems.EXTRUDER_MODULE_2.get(), ModItems.BLANK_MODULE.get(),
-                ModItems.BLANK_MODULE.get(), Tags.Items.CHESTS_WOODEN
+                ModItems.BLANK_MODULE.get(), Tags.BlockItems.CHESTS_WOODEN
         ).save(output);
 
         shapeless(ModItems.FLINGER_MODULE.get(), ModItems.BLANK_MODULE.get(),
@@ -271,7 +290,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
         shaped(ModItems.BLAST_UPGRADE.get(), ModItems.BLANK_UPGRADE.get(),
                 "IOI/OBO/IOI",
-                'O', Tags.Items.OBSIDIANS,
+                'O', Tags.BlockItems.OBSIDIANS,
                 'I', Items.IRON_BARS,
                 'B', ModItems.BLANK_UPGRADE.get()
         ).save(output);
@@ -282,14 +301,14 @@ public class ModRecipeProvider extends RecipeProvider {
 
         shaped(ModItems.FLUID_UPGRADE.get(), 3, ModItems.BLANK_UPGRADE.get(),
                 " U /GBG",
-                'G', Tags.Items.GLASS_BLOCKS,
+                'G', Tags.BlockItems.GLASS_BLOCKS,
                 'U', Items.BUCKET,
                 'B', ModItems.BLANK_UPGRADE.get()
         ).save(output);
 
         shaped(ModItems.SYNC_UPGRADE.get(), 16, ModItems.BLANK_UPGRADE.get(),
                 "RST/RBR",
-                'S', Tags.Items.STONES,
+                'S', Tags.BlockItems.STONES,
                 'T', Items.REDSTONE_TORCH,
                 'B', ModItems.BLANK_UPGRADE.get(),
                 'R', Tags.Items.DUSTS_REDSTONE
@@ -301,7 +320,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
         shaped(ModItems.ENERGY_OUTPUT_MODULE.get(), ModItems.BLANK_MODULE.get(),
                 " R /GBG/ Q ",
-                'R', Tags.Blocks.STORAGE_BLOCKS_REDSTONE,
+                'R', Tags.BlockItems.STORAGE_BLOCKS_REDSTONE,
                 'B', ModItems.BLANK_MODULE.get(),
                 'G', Tags.Items.INGOTS_GOLD,
                 'Q', Tags.Items.GEMS_QUARTZ
@@ -313,7 +332,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
         shaped(ModItems.ENERGY_UPGRADE.get(), ModItems.BLANK_UPGRADE.get(),
                 "QRQ/ B /QGQ",
-                'R', Tags.Blocks.STORAGE_BLOCKS_REDSTONE,
+                'R', Tags.BlockItems.STORAGE_BLOCKS_REDSTONE,
                 'B', ModItems.BLANK_UPGRADE.get(),
                 'G', Tags.Items.INGOTS_GOLD,
                 'Q', Tags.Items.GEMS_QUARTZ
@@ -322,7 +341,7 @@ public class ModRecipeProvider extends RecipeProvider {
         // filters
         shaped(ModItems.BULK_ITEM_FILTER.get(), ModItems.BLANK_MODULE.get(),
                 "IGI/MDM/IGI",
-                'G', Tags.Items.GLASS_BLOCKS,
+                'G', Tags.BlockItems.GLASS_BLOCKS,
                 'D', Tags.Items.GEMS_DIAMOND,
                 'I', Tags.Items.INGOTS_IRON,
                 'M', ModItems.BLANK_MODULE.get()
@@ -364,6 +383,7 @@ public class ModRecipeProvider extends RecipeProvider {
         for (int i = 0; i < keys.length; i += 2) {
             Object v = keys[i + 1];
             switch (v) {
+                case BlockItemTagId tagId -> b.define((Character) keys[i], tagId.item());
                 case TagKey<?> ignored ->
                     //noinspection unchecked
                         b.define((Character) keys[i], (TagKey<Item>) v);
@@ -384,6 +404,7 @@ public class ModRecipeProvider extends RecipeProvider {
         ShapelessRecipeBuilder b = shapeless(RecipeCategory.MISC, result, count);
         for (Object v : ingredients) {
             switch (v) {
+                case BlockItemTagId tagId -> b.requires(tagId.item());
                 case TagKey<?> ignored ->
                     //noinspection unchecked
                         b.requires((TagKey<Item>) v);
@@ -399,21 +420,5 @@ public class ModRecipeProvider extends RecipeProvider {
     private <T extends ItemLike> String safeName(T required) {
         Identifier key = BuiltInRegistries.ITEM.getKey(required.asItem());
         return key.getPath().replace('/', '_');
-    }
-
-    public static class Runner extends RecipeProvider.Runner {
-        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-            super(output, registries);
-        }
-
-        @Override
-        protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-            return new ModRecipeProvider(registries, output);
-        }
-
-        @Override
-        public String getName() {
-            return "Modular Routers Recipes";
-        }
     }
 }

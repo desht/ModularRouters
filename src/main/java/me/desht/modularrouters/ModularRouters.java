@@ -7,6 +7,7 @@ import me.desht.modularrouters.integration.IntegrationHandler;
 import me.desht.modularrouters.network.NetworkHandler;
 import me.desht.modularrouters.util.ModNameCache;
 import me.desht.modularrouters.util.WildcardedRLMatcher;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -18,6 +19,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.util.Lazy;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -89,12 +91,17 @@ public class ModularRouters {
     @EventBusSubscriber
     public static class DataGenerators {
         @SubscribeEvent
+        public static void gatherRegistries(GatherDataRegistryEntriesEvent event) {
+            event.add(ModRecipeProvider.create());
+            event.add(Registries.LOOT_TABLE, new ModLootTableProvider());
+        }
+
+        @SubscribeEvent
         public static void gatherData(GatherDataEvent.Client event) {
-            event.createProvider(ModRecipeProvider.Runner::new);
-            event.createBlockAndItemTags(ModBlockTagsProvider::new, ModItemTagsProvider::new);
-            event.createProvider(ModLootTableProvider::new);
-            event.createProvider(ModEntityTypeTagsProvider::new);
-            event.createProvider(ModModelProvider::new);
+            event.addProvider(ModBlockTagsProvider::new);
+            event.addProvider(ModItemTagsProvider::new);
+            event.addProvider(ModEntityTypeTagsProvider::new);
+            event.addProvider(ModModelProvider::new);
         }
     }
 

@@ -1,11 +1,10 @@
 package me.desht.modularrouters.client.gui.widgets.textfield;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.util.Mth;
 import org.apache.commons.lang3.Range;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.regex.Pattern;
 
@@ -22,27 +21,27 @@ public class IntegerTextField extends TextFieldWidgetMR {
 
         setRange(range);
 
-        setFilter(this::validate);
+//        setFilter(this::validate);
     }
 
-    private boolean validate(String input) {
-        if (input == null || input.isEmpty()) {
-            return true;  // treat as numeric zero
-        }
-        if (!INT_MATCHER.matcher(input).matches()) {
-            return false;
-        }
-        int n = Integer.parseInt(input);
-        return range.contains(n);
-    }
+//    private boolean validate(String input) {
+//        if (input == null || input.isEmpty()) {
+//            return true;  // treat as numeric zero
+//        }
+//        if (!INT_MATCHER.matcher(input).matches()) {
+//            return false;
+//        }
+//        int n = Integer.parseInt(input);
+//        return range.contains(n);
+//    }
 
     @Override
     public boolean keyPressed(KeyEvent event) {
         return switch (event.key()) {
-            case GLFW.GLFW_KEY_UP -> adjustField(getAdjustment());
-            case GLFW.GLFW_KEY_DOWN -> adjustField(-getAdjustment());
-            case GLFW.GLFW_KEY_PAGE_UP -> adjustField(range.getMaximum());
-            case GLFW.GLFW_KEY_PAGE_DOWN -> adjustField(-range.getMaximum());
+            case InputConstants.KEY_UP -> adjustField(getAdjustment());
+            case InputConstants.KEY_DOWN -> adjustField(-getAdjustment());
+            case InputConstants.KEY_PAGEUP -> adjustField(range.getMaximum());
+            case InputConstants.KEY_PAGEDOWN -> adjustField(-range.getMaximum());
             default -> super.keyPressed(event);
         };
     }
@@ -50,7 +49,7 @@ public class IntegerTextField extends TextFieldWidgetMR {
     public void setRange(Range<Integer> range) {
         this.range = range;
         if (!range.contains(getIntValue())) {
-            setValue(Mth.clamp(getIntValue(), range.getMinimum(), range.getMaximum()));
+            setValue(Math.clamp(getIntValue(), range.getMinimum(), range.getMaximum()));
         }
         setMaxLength(Math.max(Integer.toString(range.getMinimum()).length(), Integer.toString(range.getMaximum()).length()));
     }
@@ -98,7 +97,7 @@ public class IntegerTextField extends TextFieldWidgetMR {
     }
 
     private boolean adjustField(int adj) {
-        int newVal = Mth.clamp(getIntValue() + adj, range.getMinimum(), range.getMaximum());
+        int newVal = Math.clamp(getIntValue() + adj, range.getMinimum(), range.getMaximum());
         if (newVal != getIntValue()) {
             setValue("");
             insertText(Integer.toString(newVal));

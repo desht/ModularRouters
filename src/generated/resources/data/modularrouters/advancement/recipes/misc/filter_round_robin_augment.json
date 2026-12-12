@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "modularrouters:filter_round_robin_augment"
+        "recipes": "modularrouters:filter_round_robin_augment"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

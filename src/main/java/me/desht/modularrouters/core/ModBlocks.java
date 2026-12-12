@@ -4,7 +4,7 @@ import me.desht.modularrouters.ModularRouters;
 import me.desht.modularrouters.block.ModularRouterBlock;
 import me.desht.modularrouters.block.TemplateFrameBlock;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -17,7 +17,7 @@ public class ModBlocks {
     private static final BlockBehaviour.Properties ROUTER_PROPS = Block.Properties.of()
             .mapColor(MapColor.METAL)
             .strength(1.5f, 6f)
-            .sound(SoundType.METAL)
+            .sound(BlockSoundSets.METAL)
             .noOcclusion();
     private static final BlockBehaviour.Properties TEMPLATE_FRAME_PROPS = Block.Properties.of()
             .isValidSpawn((state, world, pos, entityType) -> false)

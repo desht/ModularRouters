@@ -12,7 +12,6 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.data.ItemTagsProvider;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
@@ -20,7 +19,7 @@ import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
 
 public class ModItemTagsProvider extends ItemTagsProvider {
-    public ModItemTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, CompletableFuture<TagLookup<Block>> blockTagProvider) {
+    public ModItemTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
         super(output, lookupProvider, ModularRouters.MODID);
     }
 
@@ -45,7 +44,7 @@ public class ModItemTagsProvider extends ItemTagsProvider {
     @SafeVarargs
     private void addItemsToTag(TagKey<Item> tagKey, DeferredHolder<Item, ? extends Item>... items) {
         @SuppressWarnings("unchecked")
-        ResourceKey<Item>[] keys = Arrays.stream(items).map(DeferredHolder::getKey).toArray(ResourceKey[]::new);
+        ResourceKey<Item>[] keys = Arrays.stream(items).map(DeferredHolder::key).toArray(ResourceKey[]::new);
         tag(tagKey).add(keys);
     }
 

@@ -24,11 +24,9 @@ public class BulkItemFilterMenu extends AbstractSmartFilterMenu {
     private static final int INV_START = BulkItemFilter.FILTER_SIZE;
     private static final int INV_END = INV_START + 26;
     private static final int HOTBAR_START = INV_END + 1;
-    private static final int HOTBAR_END = HOTBAR_START + 8;
 
     private static final int PLAYER_INV_X = 8;
     private static final int PLAYER_INV_Y = 151;
-    private static final int PLAYER_HOTBAR_Y = 209;
 
     private final int currentSlot;  // currently-selected slot for player
     private final BulkFilterHandler handler;
@@ -46,20 +44,10 @@ public class BulkItemFilterMenu extends AbstractSmartFilterMenu {
 
         // slots for the (ghost) filter items
         for (int i = 0; i < handler.getSlots(); i++) {
-            addSlot(new FilterSlot(handler, i, 8 + SLOT_X_SPACING * (i % 9), 19 + SLOT_Y_SPACING * (i / 9)));
+            addSlot(new FilterSlot(handler, i, 8 + SLOT_X_SPACING * (i % 9), 19 + SLOT_Y_SPACING * (i / 9), Slot.Section.CONTAINER));
         }
 
-        // player's main inventory - uses default locations for standard inventory texture file
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 9; j++) {
-                this.addSlot(new Slot(invPlayer, j + i * 9 + 9, PLAYER_INV_X + j * SLOT_X_SPACING, PLAYER_INV_Y + i * SLOT_Y_SPACING));
-            }
-        }
-
-        // player's hotbar - uses default locations for standard action bar texture file
-        for (int i = 0; i < 9; i++) {
-            this.addSlot(new Slot(invPlayer, i, PLAYER_INV_X + i * SLOT_X_SPACING, PLAYER_HOTBAR_Y));
-        }
+        addPlayerSlots(invPlayer, PLAYER_INV_X, PLAYER_INV_Y);
     }
 
     public void clearSlots() {

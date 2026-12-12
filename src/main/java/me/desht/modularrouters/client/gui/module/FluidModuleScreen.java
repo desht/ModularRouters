@@ -13,8 +13,8 @@ import me.desht.modularrouters.core.ModDataComponents;
 import me.desht.modularrouters.logic.compiled.CompiledFluidModule;
 import me.desht.modularrouters.logic.settings.TransferDirection;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.network.chat.Component;
@@ -30,7 +30,7 @@ import java.util.List;
 
 import static me.desht.modularrouters.client.util.ClientUtil.xlate;
 
-public class FluidModuleScreen extends ModuleScreen {
+public class FluidModuleScreen extends AbstractModuleScreen<ModuleMenu> {
     private static final ItemStack bucketStack = new ItemStack(Items.BUCKET);
     private static final ItemStack routerStack = new ItemStack(ModBlocks.MODULAR_ROUTER.get());
     private static final ItemStack waterStack = new ItemStack(Items.WATER_BUCKET);
@@ -81,21 +81,21 @@ public class FluidModuleScreen extends ModuleScreen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
 
         // text entry field custom background - super has already bound the correct texture
-        graphics.blit(RenderPipelines.GUI_TEXTURED, GUI_TEXTURE, leftPos + 146, topPos + 20, LARGE_TEXTFIELD_XY.x(), LARGE_TEXTFIELD_XY.y(), 35, 14, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, GUI_TEXTURE, leftPos + 146, topPos + 20, LARGE_TEXTFIELD_XY.x(), LARGE_TEXTFIELD_XY.y(), 35, 14, 256, 256);
 
         graphics.item(routerStack, leftPos + 128, topPos + 44);
         graphics.item(waterStack, leftPos + 168, topPos + 44);
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractLabels(graphics, mouseX, mouseY);
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        super.extractLabels(graphics);
 
-        if (forceEmptyButton.visible) {
+        if (forceEmptyButton.isVisible()) {
             MutableComponent c = xlate("modularrouters.guiText.label.fluidForceEmpty");
             graphics.text(font, c, 165 - font.width(c), 73, 0xFF202040, false);
         }
@@ -105,10 +105,10 @@ public class FluidModuleScreen extends ModuleScreen {
     public void containerTick() {
         super.containerTick();
 
-        regulationTypeButton.visible = regulatorTextField.visible;
+        regulationTypeButton.setVisible(regulatorTextField.isVisible());
         regulationTypeButton.setText();
         regulatorTextField.setRange(Range.of(0, regulationTypeButton.regulateAbsolute ? Integer.MAX_VALUE : 100));
-        forceEmptyButton.visible = fluidDirButton.getState() == TransferDirection.FROM_ROUTER;
+        forceEmptyButton.setVisible(fluidDirButton.getState() == TransferDirection.FROM_ROUTER);
     }
 
     @Override

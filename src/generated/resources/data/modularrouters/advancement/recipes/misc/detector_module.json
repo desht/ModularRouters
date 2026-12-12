@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "modularrouters:detector_module"
+        "recipes": "modularrouters:detector_module"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

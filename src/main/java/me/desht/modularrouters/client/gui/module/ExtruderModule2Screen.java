@@ -1,14 +1,14 @@
 package me.desht.modularrouters.client.gui.module;
 
 import me.desht.modularrouters.client.gui.widgets.button.InfoButton;
-import me.desht.modularrouters.container.ModuleMenu;
+import me.desht.modularrouters.container.Extruder2ModuleMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
-public class ExtruderModule2Screen extends ModuleScreen {
-    public ExtruderModule2Screen(ModuleMenu container, Inventory inv, Component displayName) {
+public class ExtruderModule2Screen extends AbstractModuleScreen<Extruder2ModuleMenu> {
+    public ExtruderModule2Screen(Extruder2ModuleMenu container, Inventory inv, Component displayName) {
         super(container, inv, displayName);
     }
 
@@ -22,9 +22,9 @@ public class ExtruderModule2Screen extends ModuleScreen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, GUI_TEXTURE, leftPos + 128, topPos + 16, 202, 52, 54, 54, 256, 256, getGuiBackgroundTint().getRGB());
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        graphics.blit(GuiPipeline.TEXTURED, GUI_TEXTURE, leftPos + 128, topPos + 16, 202, 52, 54, 54, 256, 256, getGuiBackgroundTint().getRGB());
 
     }
 }

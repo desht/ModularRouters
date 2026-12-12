@@ -4,7 +4,6 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemUtil;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 /**
  * A handler for "ghost" items - items that can be set but not actually inserted or extracted normally.

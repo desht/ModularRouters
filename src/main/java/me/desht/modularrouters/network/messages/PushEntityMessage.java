@@ -20,7 +20,7 @@ public record PushEntityMessage(int entityId, Vec3 vec) implements CustomPacketP
 
     public static final StreamCodec<FriendlyByteBuf,PushEntityMessage> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.INT, PushEntityMessage::entityId,
-            ByteBufCodecs.fromCodec(Vec3.CODEC), PushEntityMessage::vec,
+            Vec3.STREAM_CODEC, PushEntityMessage::vec,
             PushEntityMessage::new
     );
 

@@ -16,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
 
 import static me.desht.modularrouters.client.util.ClientUtil.xlate;
 
-public class EnergyDistributorModuleScreen extends ModuleScreen {
+public class EnergyDistributorModuleScreen extends AbstractModuleScreen<ModuleMenu> {
     private static final ItemStack ROUTER_STACK = new ItemStack(ModBlocks.MODULAR_ROUTER.get());
 
     private DistributorModuleScreen.DirectionButton db;
@@ -38,8 +38,8 @@ public class EnergyDistributorModuleScreen extends ModuleScreen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
 
         graphics.item(ROUTER_STACK, leftPos + 127, topPos + 43);
     }

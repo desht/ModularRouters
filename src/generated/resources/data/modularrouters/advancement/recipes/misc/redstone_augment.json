@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "modularrouters:redstone_augment"
+        "recipes": "modularrouters:redstone_augment"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

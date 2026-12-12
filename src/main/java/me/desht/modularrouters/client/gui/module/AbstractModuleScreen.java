@@ -1,5 +1,6 @@
 package me.desht.modularrouters.client.gui.module;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
 import me.desht.modularrouters.client.KeyBindings;
 import me.desht.modularrouters.client.gui.IMouseOverHelpProvider;
@@ -26,12 +27,13 @@ import me.desht.modularrouters.util.MFLocator;
 import me.desht.modularrouters.util.MiscUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.network.chat.Component;
@@ -45,7 +47,6 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.NeoForge;
 import org.apache.commons.lang3.Range;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.EnumMap;
 import java.util.Optional;
@@ -53,7 +54,7 @@ import java.util.Optional;
 import static me.desht.modularrouters.client.util.ClientUtil.getClientLevel;
 import static me.desht.modularrouters.client.util.ClientUtil.xlate;
 
-public class ModuleScreen extends AbstractContainerScreen<ModuleMenu> implements ContainerListener, IMouseOverHelpProvider, ISendToServer {
+public abstract class AbstractModuleScreen<T extends ModuleMenu> extends AbstractContainerScreen<T> implements ContainerListener, IMouseOverHelpProvider, ISendToServer {
     protected static final Identifier GUI_TEXTURE = MiscUtil.RL("textures/gui/module.png");
 
     // locations of extra textures on the gui module texture sheet
@@ -87,7 +88,7 @@ public class ModuleScreen extends AbstractContainerScreen<ModuleMenu> implements
     private ModuleToggleButton matchCompButton;
     private ModuleToggleButton matchItemTagButton;
 
-    public ModuleScreen(ModuleMenu container, Inventory inventory, Component displayName) {
+    public AbstractModuleScreen(T container, Inventory inventory, Component displayName) {
         super(container, inventory, displayName, GUI_WIDTH, GUI_HEIGHT);
 
         MFLocator locator = container.getLocator();
@@ -172,10 +173,10 @@ public class ModuleScreen extends AbstractContainerScreen<ModuleMenu> implements
     }
 
     protected void setupButtonVisibility() {
-        redstoneButton.visible = augmentCounter.getAugmentCount(ModItems.REDSTONE_AUGMENT) > 0;
+        redstoneButton.setVisible(augmentCounter.getAugmentCount(ModItems.REDSTONE_AUGMENT) > 0);
 
-        regulatorTooltipButton.visible = augmentCounter.getAugmentCount(ModItems.REGULATOR_AUGMENT) > 0;
-        regulatorTextField.setVisible(regulatorTooltipButton.visible);
+        regulatorTooltipButton.setVisible(augmentCounter.getAugmentCount(ModItems.REGULATOR_AUGMENT) > 0);
+        regulatorTextField.setVisible(regulatorTooltipButton.isVisible());
     }
 
     private ModuleToggleButton addToggleButton(int x, int y, boolean toggled, String name, int texX, int texY) {
@@ -239,7 +240,7 @@ public class ModuleScreen extends AbstractContainerScreen<ModuleMenu> implements
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         Component txt = moduleItemStack.getHoverName().copy().append(" ").append(
                 menu.getLocator().routerAndSlot().isPresent() ? xlate("modularrouters.guiText.label.installed") : Component.empty()
         );
@@ -247,13 +248,13 @@ public class ModuleScreen extends AbstractContainerScreen<ModuleMenu> implements
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
 
         TintColor c = getGuiBackgroundTint();
-        graphics.blit(RenderPipelines.GUI_TEXTURED, GUI_TEXTURE, leftPos, topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256, c.getRGB());
+        graphics.blit(GuiPipeline.TEXTURED, GUI_TEXTURE, leftPos, topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256, c.getRGB());
         if (!module.isDirectional()) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, GUI_TEXTURE, leftPos + 69, topPos + 17, 204, 0, 52, 52, 256, 256, c.getRGB());
+            graphics.blit(GuiPipeline.TEXTURED, GUI_TEXTURE, leftPos + 69, topPos + 17, 204, 0, 52, 52, 256, 256, c.getRGB());
         }
     }
 
@@ -270,7 +271,7 @@ public class ModuleScreen extends AbstractContainerScreen<ModuleMenu> implements
     @Override
     public boolean keyPressed(KeyEvent event) {
         var keyCode = event.key();
-        if ((keyCode == GLFW.GLFW_KEY_ESCAPE || (ClientUtil.isInvKey(keyCode) && !isFocused())) && getRouter().isPresent()) {
+        if ((keyCode == InputConstants.KEY_ESCAPE || (ClientUtil.isInvKey(keyCode) && !isFocused())) && getRouter().isPresent()) {
             // Intercept ESC/E and immediately reopen the router GUI - this avoids an
             // annoying screen flicker between closing the module GUI and reopen the router GUI.
             // Sending the reopen message will also close this gui, triggering onGuiClosed()
@@ -299,8 +300,10 @@ public class ModuleScreen extends AbstractContainerScreen<ModuleMenu> implements
     }
 
     private boolean handleFilterConfig() {
-        Slot slot = getHoveredSlot();
-        if (slot == null || !(slot.getItem().getItem() instanceof SmartFilterItem filter) || slot.index < 0 || slot.index >= Filter.FILTER_SIZE) {
+        SlotWidget sw = getHoveredSlot();
+        if (sw == null) return false;
+        Slot slot = sw.slot();
+        if (!(slot.getItem().getItem() instanceof SmartFilterItem filter) || slot.index < 0 || slot.index >= Filter.FILTER_SIZE) {
             return false;
         }
         int filterSlotIndex = slot.index;
@@ -396,7 +399,7 @@ public class ModuleScreen extends AbstractContainerScreen<ModuleMenu> implements
         private final int texY;
 
         ModuleToggleButton(int x, int y, boolean toggled, String name, int texX, int texY) {
-            super(x, y, BUTTON_WIDTH, BUTTON_HEIGHT, toggled, ModuleScreen.this);
+            super(x, y, BUTTON_WIDTH, BUTTON_HEIGHT, toggled, AbstractModuleScreen.this);
             this.texX = texX;
             this.texY = texY;
             setTooltips(xlate("modularrouters.guiText.tooltip." + name + ".false"), xlate("modularrouters.guiText.tooltip." + name + ".true"));
@@ -413,7 +416,7 @@ public class ModuleScreen extends AbstractContainerScreen<ModuleMenu> implements
         private final RelativeDirection direction;
 
         DirectionButton(RelativeDirection dir, ModuleItem module, int x, int y, boolean toggled) {
-            super(DIRECTION_GROUP, x, y, BUTTON_WIDTH, BUTTON_HEIGHT, toggled, ModuleScreen.this);
+            super(DIRECTION_GROUP, x, y, BUTTON_WIDTH, BUTTON_HEIGHT, toggled, AbstractModuleScreen.this);
 
             this.direction = dir;
             setTooltips(module.getDirectionString(dir).withStyle(ChatFormatting.GRAY), module.getDirectionString(dir).withStyle(ChatFormatting.YELLOW));
@@ -444,7 +447,7 @@ public class ModuleScreen extends AbstractContainerScreen<ModuleMenu> implements
 
     private class TerminationButton extends TexturedCyclerButton<ModuleTermination> {
         public TerminationButton(int x, int y, ModuleTermination initialVal) {
-            super(x, y, 16, 16, initialVal, ModuleScreen.this);
+            super(x, y, 16, 16, initialVal, AbstractModuleScreen.this);
         }
 
         @Override

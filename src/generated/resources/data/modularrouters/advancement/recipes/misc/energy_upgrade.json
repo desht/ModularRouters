@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "modularrouters:energy_upgrade"
+        "recipes": "modularrouters:energy_upgrade"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

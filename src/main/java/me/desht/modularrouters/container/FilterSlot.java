@@ -10,8 +10,8 @@ import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
  * A slot for filter items that can be set but not picked up normally.
  */
 public class FilterSlot extends ResourceHandlerSlot {
-    public <S extends StacksResourceHandler<ItemStack, ItemResource>> FilterSlot(S handler, int index, int xPosition, int yPosition) {
-        super(handler, handler::set, index, xPosition, yPosition);
+    public <S extends StacksResourceHandler<ItemStack, ItemResource>> FilterSlot(S handler, int index, int xPosition, int yPosition, Section section) {
+        super(handler, handler::set, index, xPosition, yPosition, section);
     }
 
     @Override

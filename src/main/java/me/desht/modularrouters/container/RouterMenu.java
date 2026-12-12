@@ -56,22 +56,10 @@ public class RouterMenu extends AbstractMRContainerMenu {
 
         data = router.trackedEnergy;
 
-        // player's hotbar
-        for (int x = 0; x < 9; x++) {
-            addSlot(new Slot(invPlayer, x, HOTBAR_XPOS + SLOT_X_SPACING * x, HOTBAR_YPOS));
-        }
-        // player's main inventory
-        for (int y = 0; y < 3; y++) {
-            for (int x = 0; x < 9; x++) {
-                int slotNumber = 9 + y * 9 + x;
-                int xpos = PLAYER_INVENTORY_XPOS + x * SLOT_X_SPACING;
-                int ypos = PLAYER_INVENTORY_YPOS + y * SLOT_Y_SPACING;
-                addSlot(new Slot(invPlayer, slotNumber, xpos, ypos));
-            }
-        }
+        addPlayerSlots(invPlayer, PLAYER_INVENTORY_XPOS, PLAYER_INVENTORY_YPOS);
 
         // item router buffer
-        addSlot(new ResourceHandlerSlot(router.getBuffer(), router.getBuffer()::set, BUFFER_SLOT, BUFFER_XPOS, BUFFER_YPOS));
+        addSlot(new ResourceHandlerSlot(router.getBuffer(), router.getBuffer()::set, BUFFER_SLOT, BUFFER_XPOS, BUFFER_YPOS, Slot.Section.CONTAINER));
 
         // item router modules
         for (int slot = 0; slot < router.getModuleSlotCount(); slot++) {
@@ -152,13 +140,13 @@ public class RouterMenu extends AbstractMRContainerMenu {
     public static class InstalledModuleSlot extends ResourceHandlerSlot {
         // this is just so the slot can be easily identified for item tooltip purposes
         InstalledModuleSlot(ItemStacksResourceHandler itemHandler, int index, int xPosition, int yPosition) {
-            super(itemHandler, itemHandler::set, index, xPosition, yPosition);
+            super(itemHandler, itemHandler::set, index, xPosition, yPosition, Section.CONTAINER);
         }
     }
 
     public static class InstalledUpgradeSlot extends ResourceHandlerSlot {
         public InstalledUpgradeSlot(ItemStacksResourceHandler itemHandler, int index, int xPosition, int yPosition) {
-            super(itemHandler, itemHandler::set, index, xPosition, yPosition);
+            super(itemHandler, itemHandler::set, index, xPosition, yPosition, Section.CONTAINER);
         }
 
         @Override

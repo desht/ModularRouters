@@ -8,7 +8,6 @@ import me.desht.modularrouters.client.KeyBindings;
 import me.desht.modularrouters.client.util.ClientUtil;
 import me.desht.modularrouters.client.util.TintColor;
 import me.desht.modularrouters.container.ModuleMenu;
-import me.desht.modularrouters.container.RouterMenu;
 import me.desht.modularrouters.container.handler.BaseModuleHandler.ModuleFilterHandler;
 import me.desht.modularrouters.core.ModDataComponents;
 import me.desht.modularrouters.core.ModItems;
@@ -25,6 +24,7 @@ import me.desht.modularrouters.logic.settings.*;
 import me.desht.modularrouters.util.MFLocator;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
@@ -149,7 +149,7 @@ public abstract class ModuleItem extends MRBaseItem implements ModItems.ITintabl
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltipDisplay, tooltipAdder, flag);
 
-        if (ClientUtil.getHoveredSlot() instanceof RouterMenu.InstalledModuleSlot && !ClientUtil.isKeyDown(KeyBindings.keybindModuleInfo)) {
+        if (ClientUtil.isHoveringModuleSlot() && !ClientUtil.isKeyDown(KeyBindings.keybindModuleInfo)) {
             Component key = KeyBindings.keybindConfigure.getKey().getDisplayName().copy().withStyle(ChatFormatting.DARK_AQUA);
             Component middleClick = xlate("modularrouters.itemText.misc.middle_click").withStyle(ChatFormatting.DARK_AQUA);
             tooltipAdder.accept(xlate("modularrouters.itemText.misc.configureHint", key, middleClick).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
@@ -296,13 +296,12 @@ public abstract class ModuleItem extends MRBaseItem implements ModItems.ITintabl
     }
 
     @Override
-    @Nonnull
     public InteractionResult use(Level world, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!player.isShiftKeyDown()) {
             if (!world.isClientSide()) {
                 MFLocator locator = MFLocator.heldModule(hand);
-                player.openMenu(new ModuleMenuProvider(player, locator), locator::toNetwork);
+                player.openMenu(new ModuleMenuProvider(player, locator));
                 return InteractionResult.SUCCESS_SERVER;
             }
         } else {
@@ -349,6 +348,11 @@ public abstract class ModuleItem extends MRBaseItem implements ModItems.ITintabl
         public ModuleMenuProvider(Player player, MFLocator loc) {
             this.loc = loc;
             this.moduleStack = loc.getModuleStack(player);
+        }
+
+        @Override
+        public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+            loc.toNetwork(buffer);
         }
 
         @Override

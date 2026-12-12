@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "modularrouters:fast_pickup_augment"
+        "recipes": "modularrouters:fast_pickup_augment"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

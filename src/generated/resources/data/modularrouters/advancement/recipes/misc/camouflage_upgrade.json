@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "modularrouters:camouflage_upgrade"
+        "recipes": "modularrouters:camouflage_upgrade"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

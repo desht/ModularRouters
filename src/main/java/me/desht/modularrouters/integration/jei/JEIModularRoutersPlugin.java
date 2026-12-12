@@ -3,12 +3,11 @@ package me.desht.modularrouters.integration.jei;
 import me.desht.modularrouters.ModularRouters;
 import me.desht.modularrouters.client.gui.ModularRouterScreen;
 import me.desht.modularrouters.client.gui.filter.BulkItemFilterScreen;
-import me.desht.modularrouters.client.gui.module.ModuleScreen;
+import me.desht.modularrouters.client.gui.module.AbstractModuleScreen;
 import me.desht.modularrouters.core.ModItems;
 import me.desht.modularrouters.item.augment.AugmentItem;
 import me.desht.modularrouters.item.module.ModuleItem;
 import me.desht.modularrouters.item.upgrade.UpgradeItem;
-import me.desht.modularrouters.util.ItemTagMatcher;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
@@ -28,7 +27,6 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.*;
-import net.neoforged.neoforge.common.Tags;
 
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -47,7 +45,7 @@ public class JEIModularRoutersPlugin implements IModPlugin {
 
     public JEIModularRoutersPlugin() {
         registerGhostStackCreator(VanillaTypes.ITEM_STACK, Function.identity());
-        registerGhostStackCreator(NeoForgeTypes.FLUID_STACK, fs -> fs.getFluidType().getBucket(fs));
+        registerGhostStackCreator(NeoForgeTypes.FLUID_STACK, fs -> fs.getFluid().getBucket(fs));
     }
 
     @Override
@@ -82,7 +80,7 @@ public class JEIModularRoutersPlugin implements IModPlugin {
 
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
-        registration.addGhostIngredientHandler(ModuleScreen.class, new ModuleScreenGhost());
+        registration.addGhostIngredientHandler(AbstractModuleScreen.class, new ModuleScreenGhost());
         registration.addGhostIngredientHandler(BulkItemFilterScreen.class, new BulkFilterScreenGhost());
 
         registration.addGuiContainerHandler(ModularRouterScreen.class, new IGuiContainerHandler<>() {

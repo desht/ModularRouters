@@ -36,7 +36,7 @@ public class Extruder2ModuleMenu extends ModuleMenu {
 
         TemplateHandler handler = new TemplateHandler(locator.getModuleStack(inv.player), router);
         for (int i = 0; i < TEMPLATE_SLOTS; i++) {
-            addSlot(new FilterSlot(handler, i, 129 + SLOT_X_SPACING * (i % 3), 17 + SLOT_X_SPACING * (i / 3)));
+            addSlot(new FilterSlot(handler, i, 129 + SLOT_X_SPACING * (i % 3), 17 + SLOT_X_SPACING * (i / 3), Slot.Section.SECOND_INPUT));
         }
         if (!inv.player.level().isClientSide()) {
             handler.onSaved(stack -> locator.setModuleStack(inv.player, stack));

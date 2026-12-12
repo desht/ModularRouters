@@ -29,7 +29,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.common.SoundActions;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
@@ -98,15 +98,15 @@ public class CompiledFluidModule extends CompiledModule {
         FluidResource resource = FluidResource.of(fluid);
         // simulate insertion to check if the router can accept the fluid
         try (var tx = Transaction.openRoot()) {
-            int inserted = routerHandler.insert(resource, FluidType.BUCKET_VOLUME, tx);
-            if (inserted != FluidType.BUCKET_VOLUME) {
+            int inserted = routerHandler.insert(resource, FluidInstance.BUCKET_VOLUME, tx);
+            if (inserted != FluidInstance.BUCKET_VOLUME) {
                 return false;
             }
         }
         // actually do the pickup & transfer now
         bucketPickup.pickupBlock(router.getFakePlayer(), world, pos, state);
         try (var tx = Transaction.openRoot()) {
-            int inserted = routerHandler.insert(resource, FluidType.BUCKET_VOLUME, tx);
+            int inserted = routerHandler.insert(resource, FluidInstance.BUCKET_VOLUME, tx);
             if (inserted > 0) {
                 tx.commit();
                 if (playSound) {
@@ -130,8 +130,8 @@ public class CompiledFluidModule extends CompiledModule {
             for (int idx = 0; idx < routerHandler.size(); idx++) {
                 FluidResource res = routerHandler.getResource(idx);
                 if (!res.isEmpty()) {
-                    extractable = routerHandler.extract(idx, res, FluidType.BUCKET_VOLUME, tx);
-                    if (extractable >= FluidType.BUCKET_VOLUME) {
+                    extractable = routerHandler.extract(idx, res, FluidInstance.BUCKET_VOLUME, tx);
+                    if (extractable >= FluidInstance.BUCKET_VOLUME) {
                         toPlaceResource = res;
                         break;
                     }
@@ -149,13 +149,13 @@ public class CompiledFluidModule extends CompiledModule {
         boolean isReplaceable = blockstate.canBeReplaced(fluid);
         Block block = blockstate.getBlock();
         if (world.isEmptyBlock(pos) || isReplaceable
-                || block instanceof LiquidBlockContainer liq && liq.canPlaceLiquid(router.getFakePlayer(), world, pos, blockstate, fluid)) {
-            if (world.dimensionType().attributes().contains(EnvironmentAttributes.WATER_EVAPORATES) && fluid.is(FluidTags.WATER)) {
+                || block instanceof LiquidBlockContainer liq && liq.canPlaceLiquid(router.getFakePlayer(), world, pos, blockstate, fluid.defaultFluidState())) {
+            if (world.dimensionType().attributes().contains(EnvironmentAttributes.WATER_EVAPORATES) && fluid.builtInRegistryHolder().is(FluidTags.WATER)) {
                 // no pouring water in the nether!
                 playEvaporationEffects(world, pos, fluid);
             } else if (block instanceof LiquidBlockContainer liq) {
                 // a block which can take fluid, e.g. waterloggable block like a slab
-                FluidState still = fluid instanceof FlowingFluid ff ? ff.getSource(false) : fluid.defaultFluidState();
+                FluidState still = fluid instanceof FlowingFluid ff ? ff.getSource() : fluid.defaultFluidState();
                 if (liq.placeLiquid(world, pos, blockstate, still) && playSound) {
                     playEmptySound(world, pos, fluid);
                 }
@@ -173,7 +173,7 @@ public class CompiledFluidModule extends CompiledModule {
 
         // actually extract the fluid
         try (var tx = Transaction.openRoot()) {
-            routerHandler.extract(toPlaceResource, FluidType.BUCKET_VOLUME, tx);
+            routerHandler.extract(toPlaceResource, FluidInstance.BUCKET_VOLUME, tx);
             tx.commit();
         }
 
@@ -181,21 +181,21 @@ public class CompiledFluidModule extends CompiledModule {
     }
 
     private void playEmptySound(Level world, BlockPos pos, Fluid fluid) {
-        SoundEvent soundevent = fluid.getFluidType().getSound(SoundActions.BUCKET_EMPTY);
+        SoundEvent soundevent = fluid.getSound(SoundActions.BUCKET_EMPTY);
         if (soundevent != null) {
             world.playSound(null, pos, soundevent, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
     }
 
     private void playFillSound(Level world, BlockPos pos, Fluid fluid) {
-        SoundEvent soundEvent = fluid.getFluidType().getSound(SoundActions.BUCKET_FILL);
+        SoundEvent soundEvent = fluid.getSound(SoundActions.BUCKET_EMPTY);  // TODO where did BUCKET_FILL go?
         if (soundEvent != null) {
             world.playSound(null, pos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
     }
 
     private void playEvaporationEffects(Level world, BlockPos pos, Fluid fluid) {
-        SoundEvent soundEvent = fluid.getFluidType().getSound(SoundActions.FLUID_VAPORIZE);
+        SoundEvent soundEvent = fluid.getSound(SoundActions.FLUID_VAPORIZE);
         if (soundEvent != null) {
             world.playSound(null, pos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
@@ -248,7 +248,7 @@ public class CompiledFluidModule extends CompiledModule {
     }
 
     public int getMaxTransfer() {
-        return settings.maxTransfer == 0 ? FluidType.BUCKET_VOLUME : settings.maxTransfer;
+        return settings.maxTransfer == 0 ? FluidInstance.BUCKET_VOLUME : settings.maxTransfer;
     }
 
     public boolean isForceEmpty() {

@@ -23,6 +23,11 @@ import org.jspecify.annotations.Nullable;
 import static me.desht.modularrouters.container.Layout.SLOT_X_SPACING;
 import static me.desht.modularrouters.container.Layout.SLOT_Y_SPACING;
 
+/// A note on Slot.Section usage:
+/// * Player inv & hotbar use INVENTORY and HOTBAR, as normal
+/// * Module filter slots use CONTAINER
+/// * Module augment slots use INPUT
+/// * Extruder Mk2 template slots use SECOND_INPUT
 public class ModuleMenu extends AbstractMRContainerMenu {
     public static final int AUGMENT_START = Filter.FILTER_SIZE;
     private static final int INV_START = AUGMENT_START + AugmentItem.SLOTS;
@@ -32,7 +37,6 @@ public class ModuleMenu extends AbstractMRContainerMenu {
 
     private static final int PLAYER_INV_Y = 116;
     private static final int PLAYER_INV_X = 16;
-    private static final int PLAYER_HOTBAR_Y = PLAYER_INV_Y + 58;
 
     private final ModuleFilterHandler filterHandler;
     private final AugmentHandler augmentHandler;
@@ -67,7 +71,7 @@ public class ModuleMenu extends AbstractMRContainerMenu {
 
         // slots for the (ghost) filter items
         for (int i = 0; i < Filter.FILTER_SIZE; i++) {
-            addSlot(new FilterSlot(filterHandler, i, 8 + SLOT_X_SPACING * (i % 3), 17 + SLOT_Y_SPACING * (i / 3)));
+            addSlot(new FilterSlot(filterHandler, i, 8 + SLOT_X_SPACING * (i % 3), 17 + SLOT_Y_SPACING * (i / 3), Slot.Section.CONTAINER));
         }
 
         // slots for the augments
@@ -75,17 +79,7 @@ public class ModuleMenu extends AbstractMRContainerMenu {
             addSlot(new InstalledAugmentSlot(augmentHandler, i, 78 + SLOT_X_SPACING * (i % 2), 75 + SLOT_Y_SPACING * (i / 2)));
         }
 
-        // player's main inventory - uses default locations for standard inventory texture file
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 9; j++) {
-                addSlot(new Slot(inv, j + i * 9 + 9, PLAYER_INV_X + j * SLOT_X_SPACING, PLAYER_INV_Y + i * SLOT_Y_SPACING));
-            }
-        }
-
-        // player's hotbar - uses default locations for standard action bar texture file
-        for (int i = 0; i < 9; i++) {
-            addSlot(new Slot(inv, i, PLAYER_INV_X + i * SLOT_X_SPACING, PLAYER_HOTBAR_Y));
-        }
+        addPlayerSlots(inv, PLAYER_INV_X, PLAYER_INV_Y);
     }
 
     public MFLocator getLocator() {
@@ -229,7 +223,7 @@ public class ModuleMenu extends AbstractMRContainerMenu {
         private final AugmentHandler augmentHandler;
 
         public InstalledAugmentSlot(AugmentHandler itemHandler, int index, int xPosition, int yPosition) {
-            super(itemHandler, itemHandler::set, index, xPosition, yPosition);
+            super(itemHandler, itemHandler::set, index, xPosition, yPosition, Section.INPUT);
             this.augmentHandler = itemHandler;
         }
 

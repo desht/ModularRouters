@@ -11,18 +11,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
-import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.Collection;
@@ -60,12 +57,8 @@ public class ClientUtil {
         return builder.addVertex(posMat, (float)vec.x, (float)vec.y, (float)vec.z).setLineWidth(lineWidth);
     }
 
-    @Nullable
-    public static Slot getHoveredSlot() {
-        if (Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> cs) {
-            return cs.getHoveredSlot();
-        }
-        return null;
+    public static boolean isHoveringModuleSlot() {
+        return Minecraft.getInstance().gui.screen() instanceof ModularRouterScreen mrs && mrs.isHoveringModuleSlot();
     }
 
     public static FormattedCharSequence ellipsize(Font font, String str, int maxWidth) {
@@ -74,7 +67,7 @@ public class ClientUtil {
 
     public static boolean isKeyDown(KeyMapping key) {
         return !key.isUnbound()
-                && InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), key.getKey().getValue())
+                && InputConstants.isKeyDown(key.getKey().getValue())
                 && key.getKeyConflictContext().isActive();
     }
 

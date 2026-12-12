@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "modularrouters:energy_distributor_module"
+        "recipes": "modularrouters:energy_distributor_module"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

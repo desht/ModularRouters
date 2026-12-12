@@ -133,7 +133,7 @@ public class ModDataComponents {
     public static final Supplier<DataComponentType<BlockState>> CAMOUFLAGE
             = COMPONENTS.registerComponentType("camouflage", builder -> builder
             .persistent(BlockState.CODEC)
-            .networkSynchronized(ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY))
+            .networkSynchronized(Block.BLOCK_STATE_REGISTRY_STREAM_CODEC)
     );
     // the tuning value for a sync upgrade
     public static final Supplier<DataComponentType<Integer>> SYNC_TUNING

@@ -13,7 +13,6 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -30,11 +29,11 @@ public class ModCreativeModeTabs {
         return CreativeModeTab.builder()
                 .title(Component.literal(ModularRouters.MODNAME))
                 .icon(() -> new ItemStack(ModBlocks.MODULAR_ROUTER.get()))
-                .displayItems((params, output) -> output.acceptAll(collectItems()))
+                .displayItems((_, output) -> output.acceptAll(collectItems()))
                 .build();
     }
 
-    private static @NotNull List<ItemStack> collectItems() {
+    private static List<ItemStack> collectItems() {
         List<ItemStack> items = ModItems.ITEMS.getEntries().stream()
                 .map(ro -> new ItemStack(ro.get()))
                 .sorted(new ItemSorter())

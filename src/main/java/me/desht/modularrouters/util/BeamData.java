@@ -6,7 +6,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -106,7 +105,7 @@ public final class BeamData {
     }
 
     public float getProgress(float partialTicks) {
-        return Mth.clamp((ticksLived - 1 + partialTicks) / duration, 0f, 1f);
+        return Math.clamp((ticksLived - 1 + partialTicks) / duration, 0f, 1f);
     }
 
     public void tick() {
@@ -175,9 +174,9 @@ public final class BeamData {
 
         public BeamData build() {
             ByteOffset offset = new ByteOffset(
-                    (byte) Mth.clamp(dest.getX() - src.getX(), Byte.MIN_VALUE, Byte.MAX_VALUE),
-                    (byte) Mth.clamp(dest.getY() - src.getY(), Byte.MIN_VALUE, Byte.MAX_VALUE),
-                    (byte) Mth.clamp(dest.getZ() - src.getZ(), Byte.MIN_VALUE, Byte.MAX_VALUE)
+                    (byte) Math.clamp(dest.getX() - src.getX(), Byte.MIN_VALUE, Byte.MAX_VALUE),
+                    (byte) Math.clamp(dest.getY() - src.getY(), Byte.MIN_VALUE, Byte.MAX_VALUE),
+                    (byte) Math.clamp(dest.getZ() - src.getZ(), Byte.MIN_VALUE, Byte.MAX_VALUE)
             );
             return new BeamData(offset, duration, color, stack, fade, reversed);
         }

@@ -19,7 +19,7 @@ import net.minecraft.world.item.Items;
 
 import static me.desht.modularrouters.client.util.ClientUtil.xlate;
 
-public class ActivatorModuleScreen extends ModuleScreen {
+public class ActivatorModuleScreen extends AbstractModuleScreen<ModuleMenu> {
     private static final ItemStack ITEM_STACK = new ItemStack(Items.FLINT_AND_STEEL);
     private static final ItemStack ENTITY_STACK = new ItemStack(Items.PLAYER_HEAD);
     private static final ItemStack ATTACK_STACK = new ItemStack(Items.IRON_SWORD);
@@ -44,18 +44,18 @@ public class ActivatorModuleScreen extends ModuleScreen {
         addRenderableWidget(sneakButton = new SneakButton(leftPos + 167, topPos + 40, cam.isSneaking()));
         addRenderableWidget(lookDirectionButton = new LookDirectionButton(leftPos + 167, topPos + 60, 16, 16, cam.getLookDirection()));
         addRenderableWidget(entityModeButton = new EntityModeButton(leftPos + 167, topPos + 60, 16, 16, cam.getEntityMode()));
-        lookDirectionButton.visible = !cam.getActionType().isEntityTarget();
-        entityModeButton.visible = cam.getActionType().isEntityTarget();
+        lookDirectionButton.setVisible(!cam.getActionType().isEntityTarget());
+        entityModeButton.setVisible(cam.getActionType().isEntityTarget());
 
         getMouseOverHelp().addHelpRegion(leftPos + 130, topPos + 18, leftPos + 183, topPos + 37, "modularrouters.guiText.popup.activator.action");
         getMouseOverHelp().addHelpRegion(leftPos + 130, topPos + 39, leftPos + 183, topPos + 56, "modularrouters.guiText.popup.activator.sneak");
-        getMouseOverHelp().addHelpRegion(leftPos + 130, topPos + 59, leftPos + 183, topPos + 76, "modularrouters.guiText.popup.activator.look", _ -> lookDirectionButton.visible);
-        getMouseOverHelp().addHelpRegion(leftPos + 130, topPos + 59, leftPos + 183, topPos + 76, "modularrouters.guiText.popup.activator.look", _ -> entityModeButton.visible);
+        getMouseOverHelp().addHelpRegion(leftPos + 130, topPos + 59, leftPos + 183, topPos + 76, "modularrouters.guiText.popup.activator.look", _ -> lookDirectionButton.isVisible());
+        getMouseOverHelp().addHelpRegion(leftPos + 130, topPos + 59, leftPos + 183, topPos + 76, "modularrouters.guiText.popup.activator.look", _ -> entityModeButton.isVisible());
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractLabels(graphics, mouseX, mouseY);
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        super.extractLabels(graphics);
 
         graphics.text(font, xlate("modularrouters.guiText.tooltip.activator.action"), 132, 23, 0xFF404040, false);
         graphics.text(font, xlate("modularrouters.guiText.tooltip.activator.sneak"), 132, 43, 0xFF404040, false);
@@ -70,8 +70,8 @@ public class ActivatorModuleScreen extends ModuleScreen {
     public void containerTick() {
         super.containerTick();
 
-        lookDirectionButton.visible = !actionTypeButton.getState().isEntityTarget();
-        entityModeButton.visible = actionTypeButton.getState().isEntityTarget();
+        lookDirectionButton.setVisible(!actionTypeButton.getState().isEntityTarget());
+        entityModeButton.setVisible(actionTypeButton.getState().isEntityTarget());
     }
 
     @Override

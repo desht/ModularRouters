@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "modularrouters:placer_module"
+        "recipes": "modularrouters:placer_module"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

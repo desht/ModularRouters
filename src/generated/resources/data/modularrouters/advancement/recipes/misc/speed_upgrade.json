@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "modularrouters:speed_upgrade"
+        "recipes": "modularrouters:speed_upgrade"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

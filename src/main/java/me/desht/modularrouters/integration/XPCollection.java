@@ -9,8 +9,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.common.util.Lazy;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -40,7 +40,7 @@ public class XPCollection {
                 Fluid fluid = BuiltInRegistries.FLUID.getValue(type.getRegistryName());
                 ICONS.put(type, fluid == Fluids.EMPTY ?
                         ItemStack.EMPTY :
-                        fluid.getFluidType().getBucket(new FluidStack(fluid, FluidType.BUCKET_VOLUME)));
+                        fluid.getBucket(new FluidStack(fluid, FluidInstance.BUCKET_VOLUME)));
             }
         }
         return ICONS.getOrDefault(type, ItemStack.EMPTY);

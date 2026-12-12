@@ -4,14 +4,14 @@ import com.google.common.collect.Lists;
 import me.desht.modularrouters.client.gui.filter.Buttons.DeleteButton;
 import me.desht.modularrouters.client.gui.widgets.button.BackButton;
 import me.desht.modularrouters.client.util.ClientUtil;
-import me.desht.modularrouters.container.AbstractSmartFilterMenu;
+import me.desht.modularrouters.container.TagFilterMenu;
 import me.desht.modularrouters.item.smartfilter.ModFilter;
 import me.desht.modularrouters.item.smartfilter.TagFilter;
 import me.desht.modularrouters.network.messages.FilterUpdateMessage;
 import me.desht.modularrouters.util.MiscUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
@@ -27,7 +27,7 @@ import java.util.*;
 
 import static me.desht.modularrouters.client.util.ClientUtil.xlate;
 
-public class TagFilterScreen extends AbstractFilterContainerScreen {
+public class TagFilterScreen extends AbstractFilterContainerScreen<TagFilterMenu> {
     private static final Identifier TEXTURE_LOCATION = MiscUtil.RL("textures/gui/tagfilter.png");
 
     private static final int GUI_WIDTH = 256;
@@ -45,7 +45,7 @@ public class TagFilterScreen extends AbstractFilterContainerScreen {
     private ExtendedButton selectButton;
     private final List<ExtendedButton> optionButtons = new ArrayList<>();
 
-    public TagFilterScreen(AbstractSmartFilterMenu container, Inventory inv, Component displayName) {
+    public TagFilterScreen(TagFilterMenu container, Inventory inv, Component displayName) {
         super(container, inv, displayName, GUI_WIDTH, GUI_HEIGHT);
 
         addedTags.addAll(TagFilter.getTagList(filterStack));
@@ -78,7 +78,7 @@ public class TagFilterScreen extends AbstractFilterContainerScreen {
              updateButtonVisibility();
         });
         addRenderableWidget(selectButton);
-        selectButton.visible = false;
+        selectButton.setVisible(false);
 
         updateButtonVisibility();
     }
@@ -90,11 +90,11 @@ public class TagFilterScreen extends AbstractFilterContainerScreen {
 
     private void updateButtonVisibility() {
         for (int i = 0; i < deleteButtons.size(); i++) {
-            deleteButtons.get(i).visible = i < addedTags.size() && !tagSelectorShowing;
+            deleteButtons.get(i).setVisible(i < addedTags.size() && !tagSelectorShowing);
         }
-        optionButtons.forEach(b -> b.visible = tagSelectorShowing);
+        optionButtons.forEach(b -> b.setVisible(tagSelectorShowing));
         selectButton.setMessage(Component.literal(tagSelectorShowing ? "▲" : "▼"));
-        selectButton.visible = candidateTags.size() > 1;
+        selectButton.setVisible(candidateTags.size() > 1);
     }
 
     private void rebuildOptionButtons() {
@@ -110,14 +110,14 @@ public class TagFilterScreen extends AbstractFilterContainerScreen {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         Component txt = filterStack.getHoverName().copy().append(" ").append(
                 menu.getRouter() != null ? xlate("modularrouters.guiText.label.installed") : Component.empty()
         );
         graphics.text(font, txt, this.imageWidth / 2 - font.width(txt) / 2, 8, 0xFF404040, false);
 
         if (selectedTag != null) {
-            int maxW = selectButton.visible ? 190 : 205;
+            int maxW = selectButton.isVisible() ? 190 : 205;
             graphics.text(font, ClientUtil.ellipsize(font, selectedTag.location().toString(), maxW), 29, 23, 0xFF404040, false);
         } else if (candidateTags.size() > 1) {
             graphics.text(font, ClientUtil.xlate("modularrouters.guiText.label.selectTag").withStyle(ChatFormatting.ITALIC), 29, 23, 0xFF808080, false);
@@ -156,10 +156,10 @@ public class TagFilterScreen extends AbstractFilterContainerScreen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE_LOCATION, leftPos, topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE_LOCATION, leftPos, topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
     }
 
     @Override

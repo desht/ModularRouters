@@ -107,7 +107,7 @@ public class ModularRouterBlock extends CamouflageableBlock implements EntityBlo
             if (world.getBlockEntity(pos) instanceof ModularRouterBlockEntity router) {
                 if (player instanceof ServerPlayer sp && router.isPermitted(player)) {
                     PacketDistributor.sendToPlayer(sp, RouterSettingsMessage.forRouter(router));
-                    sp.openMenu(router, pos);
+                    sp.openMenu(router);
                 } else if (!router.isPermitted(player) && world.isClientSide()) {
                     player.sendSystemMessage(xlate("modularrouters.chatText.security.accessDenied").withStyle(ChatFormatting.RED));
                     player.playSound(ModSounds.ERROR.get(), 1.0f, 1.0f);

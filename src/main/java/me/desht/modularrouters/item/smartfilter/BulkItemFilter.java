@@ -79,7 +79,7 @@ public class BulkItemFilter extends SmartFilterItem {
                         ConfigHolder.common.sound.bleepVolume.get().floatValue(), 1.0f);
             } else {
                 MFLocator loc = MFLocator.heldFilter(ctx.getHand());
-                sp.openMenu(new FilterMenuProvider(sp, loc), loc::toNetwork);
+                sp.openMenu(new FilterMenuProvider(sp, loc));
             }
             return InteractionResult.SUCCESS;
         }

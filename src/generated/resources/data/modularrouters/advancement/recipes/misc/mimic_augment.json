@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "modularrouters:mimic_augment"
+        "recipes": "modularrouters:mimic_augment"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

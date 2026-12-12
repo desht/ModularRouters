@@ -1,9 +1,9 @@
 package me.desht.modularrouters.client.gui.widgets.textfield;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.input.KeyEvent;
-import org.lwjgl.glfw.GLFW;
 
 public class FloatTextField extends TextFieldWidgetMR {
     private final float min;
@@ -19,17 +19,17 @@ public class FloatTextField extends TextFieldWidgetMR {
         this.max = max;
 
         setMaxLength(5);
-        setFilter(input -> {
-            if (input == null || input.isEmpty() || input.equals("-")) {
-                return true;  // treat as numeric zero
-            }
-            try {
-                float f = Float.parseFloat(input);
-                return f >= this.min && f <= this.max;
-            } catch (NumberFormatException e) {
-                return false;
-            }
-        });
+//        setFilter(input -> {
+//            if (input == null || input.isEmpty() || input.equals("-")) {
+//                return true;  // treat as numeric zero
+//            }
+//            try {
+//                float f = Float.parseFloat(input);
+//                return f >= this.min && f <= this.max;
+//            } catch (NumberFormatException e) {
+//                return false;
+//            }
+//        });
     }
 
     public void setIncr(float incr, float fine, float coarse) {
@@ -41,10 +41,10 @@ public class FloatTextField extends TextFieldWidgetMR {
     @Override
     public boolean keyPressed(KeyEvent event) {
         return switch (event.key()) {
-            case GLFW.GLFW_KEY_UP -> adjustField(incr);
-            case GLFW.GLFW_KEY_DOWN -> adjustField(-incr);
-            case GLFW.GLFW_KEY_PAGE_UP -> adjustField(max);
-            case GLFW.GLFW_KEY_PAGE_DOWN -> adjustField(-max);
+            case InputConstants.KEY_UP -> adjustField(incr);
+            case InputConstants.KEY_DOWN -> adjustField(-incr);
+            case InputConstants.KEY_PAGEUP -> adjustField(max);
+            case InputConstants.KEY_PAGEDOWN -> adjustField(-max);
             default -> super.keyPressed(event);
         };
     }

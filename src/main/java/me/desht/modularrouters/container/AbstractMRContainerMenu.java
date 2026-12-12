@@ -1,15 +1,29 @@
 package me.desht.modularrouters.container;
 
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-
 import org.jspecify.annotations.Nullable;
+
+import static me.desht.modularrouters.container.Layout.SLOT_X_SPACING;
+import static me.desht.modularrouters.container.Layout.SLOT_Y_SPACING;
 
 public abstract class AbstractMRContainerMenu extends AbstractContainerMenu {
     AbstractMRContainerMenu(@Nullable MenuType<?> type, int id) {
         super(type, id);
+    }
+
+    protected void addPlayerSlots(Inventory invPlayer, int baseX, int baseY) {
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 9; j++) {
+                this.addSlot(new Slot(invPlayer, j + i * 9 + 9, baseX + j * SLOT_X_SPACING, baseY + i * SLOT_Y_SPACING, Slot.Section.INVENTORY));
+            }
+        }
+        for (int i = 0; i < 9; i++) {
+            this.addSlot(new Slot(invPlayer, i, baseX + i * SLOT_X_SPACING, baseY + 58, Slot.Section.HOTBAR));
+        }
     }
 
     /*

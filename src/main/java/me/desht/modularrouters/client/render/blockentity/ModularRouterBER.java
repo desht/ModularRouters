@@ -64,6 +64,7 @@ public class ModularRouterBER implements BlockEntityRenderer<ModularRouterBlockE
                 .map(beamData -> RenderedBeamData.create(beamData, blockEntity.getLevel(), partialTick, itemModelResolver))
                 .toList();
         renderState.camouflage = blockEntity.getCamouflage();
+        renderState.beamPulse = ((blockEntity.getLevel().getGameTime() % 40) + partialTick) / 40f;
     }
 
     @Override
@@ -81,7 +82,7 @@ public class ModularRouterBER implements BlockEntityRenderer<ModularRouterBlockE
             if (ConfigHolder.client.misc.renderFlyingItems.get()) {
                 renderFlyingItem(beam.beamData(), beam.renderState(), poseStack, submitNodeCollector, progress, startPos, endPos);
             }
-            renderBeamLine(beam.beamData(), poseStack, submitNodeCollector, progress, startPos, endPos);
+            renderBeamLine(beam.beamData(), poseStack, submitNodeCollector, progress, startPos, endPos, renderState.beamPulse);
             poseStack.popPose();
         }
         poseStack.popPose();
@@ -131,7 +132,7 @@ public class ModularRouterBER implements BlockEntityRenderer<ModularRouterBlockE
         if (shape.isEmpty() || !shape.bounds().move(pos).contains(ix, iy, iz)) {
             poseStack.pushPose();
             poseStack.translate(ix, iy - 0.15, iz);
-            poseStack.mulPose(Axis.of(ROTATION).rotationDegrees(progress * 360));
+            poseStack.rotateAround(Axis.of(ROTATION).rotationDegrees(progress * 360), 0f, 0f, 0f);
             if (beam.fade()) {
                 poseStack.translate(0, 0.15, 0);
                 poseStack.scale(1.15f - progress, 1.15f - progress, 1.15f - progress);
@@ -147,8 +148,8 @@ public class ModularRouterBER implements BlockEntityRenderer<ModularRouterBlockE
         }
     }
 
-    private void renderBeamLine(BeamData beam, PoseStack matrixStack, SubmitNodeCollector submitNodeCollector, float progress, Vec3 startPos, Vec3 endPos) {
-        int alpha = (int) (Mth.sin((Minecraft.getInstance().level.getGameTime() % 20) / 20f * 3.1415927f) * 128 + 32);
+    private void renderBeamLine(BeamData beam, PoseStack matrixStack, SubmitNodeCollector submitNodeCollector, float progress, Vec3 startPos, Vec3 endPos, float pulse) {
+        int alpha = (int) (128 - 64 * Mth.cos(pulse * Mth.TWO_PI));
         int[] colors = beam.getRGB();
         Matrix4f positionMatrix = matrixStack.last().pose();
         double len = startPos.distanceTo(endPos);
@@ -156,20 +157,23 @@ public class ModularRouterBER implements BlockEntityRenderer<ModularRouterBlockE
         float yn = (float) ((endPos.y - startPos.y) / len);
         float zn = (float) ((endPos.z - startPos.z) / len);
 
+        float thinLine = Minecraft.getInstance().gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth;
+        float thickLine = 5 * thinLine;
+
         submitNodeCollector.submitCustomGeometry(matrixStack, ModRenderTypes.BEAM_LINE, (pose, buffer) -> {
-            ClientUtil.posF(buffer, positionMatrix, startPos, ModRenderTypes.THICK_LINE)
+            ClientUtil.posF(buffer, positionMatrix, startPos, thickLine)
                     .setColor(colors[0], colors[1], colors[2], alpha)
                     .setNormal(pose, xn, yn, zn);
-            ClientUtil.posF(buffer, positionMatrix, endPos, ModRenderTypes.THICK_LINE)
+            ClientUtil.posF(buffer, positionMatrix, endPos, thickLine)
                     .setColor(colors[0], colors[1], colors[2], alpha)
                     .setNormal(pose, xn, yn, zn);
         });
 
         submitNodeCollector.submitCustomGeometry(matrixStack, ModRenderTypes.BEAM_LINE, (pose, buffer) -> {
-            ClientUtil.posF(buffer, positionMatrix, startPos, ModRenderTypes.THIN_LINE)
+            ClientUtil.posF(buffer, positionMatrix, startPos, thinLine)
                     .setColor(colors[0], colors[1], colors[2], 192)
                     .setNormal(pose, xn, yn, zn);
-            ClientUtil.posF(buffer, positionMatrix, endPos, ModRenderTypes.THIN_LINE)
+            ClientUtil.posF(buffer, positionMatrix, endPos, thinLine)
                     .setColor(colors[0], colors[1], colors[2], 192)
                     .setNormal(pose, xn, yn, zn);
         });

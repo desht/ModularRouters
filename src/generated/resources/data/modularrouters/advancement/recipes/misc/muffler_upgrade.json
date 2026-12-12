@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "modularrouters:muffler_upgrade"
+        "recipes": "modularrouters:muffler_upgrade"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

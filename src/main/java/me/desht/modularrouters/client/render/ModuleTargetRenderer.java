@@ -54,11 +54,11 @@ public class ModuleTargetRenderer {
                 poseStack.pushPose();
                 poseStack.translate(pos.getX() - viewPos.x, pos.getY() - viewPos.y, pos.getZ() - viewPos.z);
 
-                event.getSubmitNodeCollector().submitSpecial(RenderPhaseKeys.OUTLINE, new CustomFeatureRenderer.Submit(
+                event.getSubmitNodeCollector().submitSpecial(RenderPhaseKeys.ALWAYS_ON_TOP, new CustomFeatureRenderer.Submit(
                         poseStack.last().copy(), ModRenderTypes.BLOCK_HILIGHT_FACE, new FaceRenderer(facesAndColour))
                 );
 
-                event.getSubmitNodeCollector().submitSpecial(RenderPhaseKeys.OUTLINE, new CustomFeatureRenderer.Submit(
+                event.getSubmitNodeCollector().submitSpecial(RenderPhaseKeys.ALWAYS_ON_TOP, new CustomFeatureRenderer.Submit(
                         poseStack.last().copy(), ModRenderTypes.BLOCK_HILIGHT_LINE, new LineRenderer(lineWidth, facesAndColour.color()))
                 );
 

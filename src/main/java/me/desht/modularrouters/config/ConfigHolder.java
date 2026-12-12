@@ -23,7 +23,7 @@ public class ConfigHolder {
         common = spec2.getLeft();
         configCommonSpec = spec2.getRight();
 
-        container.registerConfig(ModConfig.Type.COMMON, ConfigHolder.configCommonSpec);
+        container.registerConfig(ModConfig.Type.SYNCED, ConfigHolder.configCommonSpec);
         container.registerConfig(ModConfig.Type.CLIENT, ConfigHolder.configClientSpec);
 
         modBus.addListener(ConfigHolder::onConfigChanged);
