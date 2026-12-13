@@ -13,6 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,8 +29,15 @@ public class MouseOverHelp {
 
     private boolean active = false;
 
+    @Nullable
+    private static Rect2i activeRegion = null;
+
     public MouseOverHelp(AbstractContainerScreen<?> screen) {
         this.screen = screen;
+    }
+
+    public static @Nullable Rect2i getActiveRegion() {
+        return activeRegion == null ? null : new Rect2i(activeRegion.getX(), activeRegion.getY(), activeRegion.getWidth(), activeRegion.getHeight());
     }
 
     public void setActive(boolean active) {
@@ -54,6 +62,8 @@ public class MouseOverHelp {
     }
 
     private void onMouseOver(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        activeRegion = null;
+
         if (active) {
             helpRegions.stream()
                     .filter(region -> region.extent.contains(mouseX, mouseY) && region.showPredicate.test(screen))
@@ -78,7 +88,7 @@ public class MouseOverHelp {
             // enlarge box width & height for a text margin
             int xOff = rect.getX() - screen.getLeftPos() < screen.getImageWidth() / 2 ? rect.getWidth() + 10 : -(boxWidth + TEXT_MARGIN + 10);
             int yOff = (rect.getHeight() - boxHeight - TEXT_MARGIN) / 2;
-            return new Rect2i(rect.getX() + xOff, rect.getY() + yOff, boxWidth + TEXT_MARGIN, boxHeight + TEXT_MARGIN);
+            return new Rect2i(Math.max(0, rect.getX() + xOff), Math.max(0, rect.getY() + yOff), boxWidth + TEXT_MARGIN, boxHeight + TEXT_MARGIN);
         } else {
             return rect;
         }
@@ -87,8 +97,8 @@ public class MouseOverHelp {
     private static void showPopupBox(GuiGraphicsExtractor graphics, AbstractContainerScreen<?> screen, Font fontRenderer, Rect2i rect, int borderColor, int bgColor, int textColor, List<FormattedCharSequence> helpText) {
         Rect2i actualRect = calcBounds(screen, fontRenderer, rect, helpText);
 
-        int x1 = actualRect.getX() - screen.getLeftPos();
-        int y1 = actualRect.getY() - screen.getTopPos();
+        int x1 = actualRect.getX();
+        int y1 = actualRect.getY();
         int x2 = x1 + actualRect.getWidth();
         int y2 = y1 + actualRect.getHeight();
 
@@ -103,6 +113,7 @@ public class MouseOverHelp {
                 graphics.text(fontRenderer, s, x1 + TEXT_MARGIN / 2, y1 + TEXT_MARGIN / 2, textColor);
                 y1 += fontRenderer.lineHeight;
             }
+            activeRegion = actualRect;
         }
     }
 

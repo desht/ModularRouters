@@ -2,6 +2,7 @@ package me.desht.modularrouters.integration.jei;
 
 import me.desht.modularrouters.ModularRouters;
 import me.desht.modularrouters.client.gui.ModularRouterScreen;
+import me.desht.modularrouters.client.gui.MouseOverHelp;
 import me.desht.modularrouters.client.gui.filter.BulkItemFilterScreen;
 import me.desht.modularrouters.client.gui.module.AbstractModuleScreen;
 import me.desht.modularrouters.core.ModItems;
@@ -12,12 +13,14 @@ import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.constants.VanillaTypes;
+import mezz.jei.api.gui.handlers.IGlobalGuiHandler;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.ingredients.IIngredientType;
 import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IIngredientAliasRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -28,6 +31,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.*;
 
+import java.util.Collection;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,7 +40,7 @@ import java.util.function.Function;
 import static me.desht.modularrouters.util.MiscUtil.RL;
 
 @JeiPlugin
-public class JEIModularRoutersPlugin implements IModPlugin {
+public class JEIModularRoutersPlugin implements IModPlugin, IGlobalGuiHandler {
     static final Map<IIngredientType<?>, Function<Object, ItemStack>> STACK_CREATORS = new IdentityHashMap<>();
 
     public static synchronized <T> void registerGhostStackCreator(IIngredientType<T> type, Function<T, ItemStack> creator) {
@@ -89,6 +93,17 @@ public class JEIModularRoutersPlugin implements IModPlugin {
                 return routerScreen.getExtraArea();
             }
         });
+
+        registration.addGlobalGuiHandler(this);
+    }
+
+    @Override
+    public Collection<Rect2i> getGuiExtraAreas() {
+        if (Minecraft.getInstance().gui.screen() instanceof AbstractModuleScreen<?>) {
+            var region = MouseOverHelp.getActiveRegion();
+            return region == null ? List.of() : List.of(region);
+        }
+        return List.of();
     }
 
     @Override
