@@ -7,7 +7,6 @@ import me.desht.modularrouters.api.matching.IModuleFlags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.regex.Pattern;
@@ -67,7 +66,7 @@ public class RegexMatcher implements IItemMatcher {
         }
 
         @Override
-        public @NotNull CharSequence subSequence(int start, int end) {
+        public CharSequence subSequence(int start, int end) {
             return wrapped.subSequence(start, end);
         }
     }

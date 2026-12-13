@@ -1,7 +1,6 @@
 package me.desht.modularrouters.datagen;
 
 import com.mojang.math.Quadrant;
-import me.desht.modularrouters.ModularRouters;
 import me.desht.modularrouters.block.ModularRouterBlock;
 import me.desht.modularrouters.client.item.DistributorModeProperty;
 import me.desht.modularrouters.client.item.ModuleTintSource;
@@ -41,7 +40,7 @@ import static net.minecraft.client.data.models.model.TextureMapping.getBlockText
 
 public class ModModelProvider extends ModelProvider {
     public ModModelProvider(PackOutput output) {
-        super(output, ModularRouters.MODID);
+        super(output);
     }
 
     @Override

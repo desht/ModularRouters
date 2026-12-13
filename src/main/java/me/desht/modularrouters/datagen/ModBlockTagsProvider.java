@@ -1,6 +1,5 @@
 package me.desht.modularrouters.datagen;
 
-import me.desht.modularrouters.ModularRouters;
 import me.desht.modularrouters.ModularRoutersTags;
 import me.desht.modularrouters.core.ModBlocks;
 import net.minecraft.core.HolderLookup;
@@ -12,7 +11,7 @@ import java.util.concurrent.CompletableFuture;
 
 public class ModBlockTagsProvider extends BlockTagsProvider {
     public ModBlockTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(output, lookupProvider, ModularRouters.MODID);
+        super(output, lookupProvider);
     }
 
     @Override
