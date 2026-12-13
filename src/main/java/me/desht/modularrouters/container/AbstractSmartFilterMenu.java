@@ -19,7 +19,7 @@ public abstract class AbstractSmartFilterMenu extends AbstractMRContainerMenu {
 
         this.locator = locator;
         this.filterStack = locator.getTargetItem(inv.player);
-        this.router = locator.getRouter(inv.player.level()).orElse(null);
+        this.router = locator.getRouter(inv.player).orElse(null);
     }
 
     @Override

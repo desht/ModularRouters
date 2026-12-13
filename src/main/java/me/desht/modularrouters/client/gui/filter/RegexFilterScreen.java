@@ -22,6 +22,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -79,8 +80,7 @@ public class RegexFilterScreen extends AbstractFilterScreen {
     }
 
     private void sendRegexToServer(Collection<String> newFilters) {
-        ItemStack newStack = Util.make(filterStack.copy(), s -> ModFilter.setModList(s, List.copyOf(newFilters)));
-        ClientPacketDistributor.sendToServer(new FilterUpdateMessage(locator, newStack));
+        ClientPacketDistributor.sendToServer(new FilterUpdateMessage(locator, makeFilterStringsPatch(List.copyOf(newFilters))));
     }
 
     @Override
@@ -119,8 +119,7 @@ public class RegexFilterScreen extends AbstractFilterScreen {
                 Pattern.compile(regex);  // just to validate syntax
                 List<String> updatedList = new ArrayList<>(regexList);
                 updatedList.add(regex);
-                ItemStack newStack = Util.make(filterStack.copy(), s -> RegexFilter.setRegexList(s, updatedList));
-                ClientPacketDistributor.sendToServer(new FilterUpdateMessage(locator, newStack));
+                ClientPacketDistributor.sendToServer(new FilterUpdateMessage(locator, makeFilterStringsPatch(updatedList)));
                 regexTextField.setValue("");
                 errorMsg = Component.empty();
             }

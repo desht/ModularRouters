@@ -51,8 +51,7 @@ import org.apache.commons.lang3.Range;
 import java.util.EnumMap;
 import java.util.Optional;
 
-import static me.desht.modularrouters.client.util.ClientUtil.getClientLevel;
-import static me.desht.modularrouters.client.util.ClientUtil.xlate;
+import static me.desht.modularrouters.client.util.ClientUtil.*;
 
 public abstract class AbstractModuleScreen<T extends ModuleMenu> extends AbstractContainerScreen<T> implements ContainerListener, IMouseOverHelpProvider, ISendToServer {
     protected static final Identifier GUI_TEXTURE = MiscUtil.RL("textures/gui/module.png");
@@ -337,7 +336,7 @@ public abstract class AbstractModuleScreen<T extends ModuleMenu> extends Abstrac
     }
 
     protected Optional<ModularRouterBlockEntity> getRouter() {
-        return menu.getLocator().getRouter(getClientLevel());
+        return menu.getLocator().getRouter(getClientPlayer());
     }
 
     @Override
