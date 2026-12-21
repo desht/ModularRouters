@@ -15,6 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.feature.CustomFeatureRenderer;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
@@ -30,6 +31,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.client.submit.RenderPhaseKeys;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
@@ -94,8 +96,11 @@ public class ModularRouterBER implements BlockEntityRenderer<ModularRouterBlockE
                 && Vec3.atCenterOf(renderState.blockPos).distanceToSqr(player.position()) < 256)
         {
             poseStack.pushPose();
-            submitNodeCollector.submitCustomGeometry(poseStack, ModRenderTypes.BLOCK_HILIGHT_FACE, this::drawFaces);
-            submitNodeCollector.submitCustomGeometry(poseStack, ModRenderTypes.BLOCK_HILIGHT_LINE, this::drawLines);
+            // non-OIT render types: submit to a non-OIT phase (submitCustomGeometry would use the OIT phase for blending types)
+            submitNodeCollector.submitSpecial(RenderPhaseKeys.ALWAYS_ON_TOP, new CustomFeatureRenderer.Submit(
+                    poseStack.last().copy(), ModRenderTypes.BLOCK_HILIGHT_FACE, this::drawFaces));
+            submitNodeCollector.submitSpecial(RenderPhaseKeys.ALWAYS_ON_TOP, new CustomFeatureRenderer.Submit(
+                    poseStack.last().copy(), ModRenderTypes.BLOCK_HILIGHT_LINE, this::drawLines));
             poseStack.popPose();
         }
     }

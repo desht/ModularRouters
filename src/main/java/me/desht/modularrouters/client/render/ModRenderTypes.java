@@ -12,8 +12,8 @@ public class ModRenderTypes {
 
     public static final RenderType BEAM_LINE = RenderType.create(
             "beam_line_thin",
-            RenderSetup.nonOitBuilder(RenderPipelines.lines(
-                            new RenderPipelines.LinesParameters(LineRenderPipelineVariant.TRANSLUCENT, null)))
+            RenderSetup.builder(stage -> RenderPipelines.lines(
+                            new RenderPipelines.LinesParameters(LineRenderPipelineVariant.TRANSLUCENT_NO_DEPTH_WRITE, stage)))
                     .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
                     .createRenderSetup()
     );
