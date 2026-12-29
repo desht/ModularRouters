@@ -7,7 +7,7 @@ Changes are in reverse chronological order; newest changes at the top.
 # Minecraft 26.4.1
 
 ## [26.4.1.1]
-* Ported to Minecraft 26.2
+* Ported to Minecraft 26.4.1
   * Equivalent in functionality to 26.1.2.2 release for MC 26.1.2
 
 # Minecraft 26.2

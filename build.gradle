@@ -231,10 +231,44 @@ test {
     enabled = false
 }
 
+ext.createChangelog = () -> {
+    assert project != null
+    assert project.mod_version != null
+
+    def changelogFile = rootProject.file('Changelog.md')
+    if (!changelogFile.exists()) {
+        return "No changelog provided"
+    }
+
+    def changelogData = changelogFile.text as String
+    def changelogLines = changelogData.split('\n')
+
+    def changelogOutput = ""
+    def inVersion = false
+    for (def line : changelogLines) {
+        if (line.startsWith("# ")) {
+            continue
+        }
+        if (line.startsWith("## ")) {
+            def wasInVersion = inVersion
+            inVersion = line.contains(mod_version.toString())
+            if (wasInVersion && !inVersion) {
+                break
+            }
+        }
+
+        if (inVersion) {
+            changelogOutput += line + '\n'
+        }
+    }
+
+    return changelogOutput.trim() + '\n'
+}
+
 def releaseType = ext.isAlpha ? ReleaseType.ALPHA : (ext.isBeta ? ReleaseType.BETA : ReleaseType.STABLE)
 publishMods {
     dryRun = providers.environmentVariable("CURSEFORGE_TOKEN").getOrNull() == null
-    changelog = providers.environmentVariable("CHANGELOG").orElse("dryrun")
+    changelog = createChangelog()
     version = mod_version
     type = releaseType
     file = jar.archiveFile
