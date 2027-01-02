@@ -304,21 +304,29 @@ public abstract class CompiledModule {
 
     private ItemStack findItemToPull(ModularRouterBlockEntity router, IItemHandler handler, BlockPos key, int nToTake, CountedItemStacks count) {
         ItemStack stackInRouter = router.peekBuffer(1);
-        if (!stackInRouter.isEmpty() && getFilter().test(stackInRouter) && (count == null || count.getInt(stackInRouter) - nToTake >= getRegulationAmount())) {
+        if (!stackInRouter.isEmpty() && getFilter().test(stackInRouter) && checkRegulation(count, stackInRouter)) {
             // something in the router - try to pull more of that
-            return stackInRouter.copyWithCount(nToTake);
+            return stackInRouter.copyWithCount(regulate(nToTake, count, stackInRouter));
         } else if (stackInRouter.isEmpty()) {
             // router empty - just pull the next item that passes the filter
             for (int i = 0; i < handler.getSlots(); i++) {
                 int pos = getLastMatchPos(key, i, handler.getSlots());
                 ItemStack stack = handler.getStackInSlot(pos);
-                if (!isItemBlacklisted(stack) && getFilter().test(stack) && (count == null || count.getInt(stack) - nToTake >= getRegulationAmount())) {
+                if (!isItemBlacklisted(stack) && getFilter().test(stack) && checkRegulation(count, stack)) {
                     setLastMatchPos(key, pos);
-                    return stack.copyWithCount(nToTake);
+                    return stack.copyWithCount(regulate(nToTake, count, stack));
                 }
             }
         }
         return ItemStack.EMPTY;
+    }
+
+    private boolean checkRegulation(@Nullable CountedItemStacks count, ItemStack stack) {
+        return count == null || count.getInt(stack) > getRegulationAmount();
+    }
+
+    private int regulate(int amount, @Nullable CountedItemStacks count, ItemStack stack) {
+        return count == null ? amount : Math.min(amount, count.getInt(stack) - getRegulationAmount());
     }
 
     /**
