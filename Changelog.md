@@ -11,6 +11,10 @@ Changes are in reverse chronological order; newest changes at the top.
 ### Fixed
 * The Placer module is now silent if the Router has any muffler upgrades installed
 * Made some client->server packet handlers a lot more robust in terms of validating client data
+* Fixed the "Tag Matching Enabled" toggle button on module GUI's being wrongly initialised
+* Fixed some item transfer logic for Regulation Augments in conjunction with Stack Upgrades
+  * Previously, the Regulator stopped transfer of any items if number transferred would be too much for the regulation amount 
+  * Now items are transferred up to the regulation amount and no further
 
 ## [13.2.7]
 
