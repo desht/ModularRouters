@@ -2,6 +2,7 @@ package me.desht.modularrouters.util.fake_player;
 
 import com.mojang.authlib.GameProfile;
 import me.desht.modularrouters.block.tile.ModularRouterBlockEntity;
+import me.desht.modularrouters.core.ModItems;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
@@ -21,6 +22,10 @@ public class RouterFakePlayer extends FakePlayer {
 
     public ItemStack tryInsertIntoRouter(ItemStack stack) {
         return router.insertBuffer(stack);
+    }
+
+    public boolean isMuffled() {
+        return router.getUpgradeCount(ModItems.MUFFLER_UPGRADE.get()) > 0;
     }
 
     @Override
