@@ -7,15 +7,19 @@ Changes are in reverse chronological order; newest changes at the top.
 # Minecraft 1.21.1
 
 ## [13.2.9]
-* The Placer module is now silent if the Router has any muffler upgrades installed
 
-## [13.2.8]
+### Fixed
+* The Placer module is now silent if the Router has any muffler upgrades installed
 * Made some client->server packet handlers a lot more robust in terms of validating client data
 
 ## [13.2.7]
+
+### Fixed
 * Fixed an item duping issue when routers containing items are assembled/disassembled to/from a Sable sublevel
 
 ## [13.2.6]
+
+### Fixed
 * Router GUIs now work correctly when the router is in a Sable sublevel (Create Aeronautics contraption)
   * All modules appear to be functioning correctly, with the following known issues/conditions:
   * Clientside item beam and flying item effects don't render quite right
@@ -25,12 +29,16 @@ Changes are in reverse chronological order; newest changes at the top.
   * Placer Module works, and placed blocks become part of the contraption the router is on
 
 ## [13.2.5]
+
+## Added
+* Added `modularrouters:player_module_blacklist` item tag to prevent certain items being handled by the Player Module
+  * Contains no items by default 
+
+### Fixed
 * Fixed Router GUI going blank if the router blockstate changed (e.g. active -> inactive) while GUI open
 * Fixed Distributor Module in pull mode not pulling from inventories with oversized itemstacks
   * E.g. Functional Storage drawers where the stored itemstacks can be way over 64 items
 * Fixed Fluid Module not correctly transferring from fluid handlers with multiple tanks when a filter is being used
-* Added `modularrouters:player_module_blacklist` item tag to prevent certain items being handled by the Player Module
-  * Contains no items by default 
 
 ## [13.2.4]
 * Added `modularrouters:activator_blacklist` item tag to prevent certain items being used by the Activator Module
