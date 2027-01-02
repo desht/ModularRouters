@@ -15,6 +15,8 @@ Changes are in reverse chronological order; newest changes at the top.
 * Fixed some item transfer logic for Regulation Augments in conjunction with Stack Upgrades
   * Previously, the Regulator stopped transfer of any items if number transferred would be too much for the regulation amount 
   * Now items are transferred up to the regulation amount and no further
+* The Chisel item from Chisel Reborn is now blacklisted by default from the Player module
+  * That could lead to some item duping
 
 ## [13.2.7]
 
