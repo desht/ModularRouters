@@ -196,19 +196,46 @@ test {
     enabled = false
 }
 
-Closure<ReleaseType> getReleaseType = { type ->
-    switch(type) {
-        case "alpha": return ReleaseType.ALPHA
-        case "beta": return ReleaseType.BETA
-        default: return ReleaseType.STABLE
+ext.createChangelog = () -> {
+    assert project != null
+    assert project.mod_version != null
+
+    def changelogFile = rootProject.file('Changelog.md')
+    if (!changelogFile.exists()) {
+        return "No changelog provided"
     }
+
+    def changelogData = changelogFile.text as String
+    def changelogLines = changelogData.split('\n')
+
+    def changelogOutput = ""
+    def inVersion = false
+    for (def line : changelogLines) {
+        if (line.startsWith("# ")) {
+            continue
+        }
+        if (line.startsWith("## ")) {
+            def wasInVersion = inVersion
+            inVersion = line.contains(mod_version.toString())
+            if (wasInVersion && !inVersion) {
+                break
+            }
+        }
+
+        if (inVersion) {
+            changelogOutput += line + '\n'
+        }
+    }
+
+    return changelogOutput.trim() + '\n'
 }
 
+def releaseType = ext.isAlpha ? ReleaseType.ALPHA : (ext.isBeta ? ReleaseType.BETA : ReleaseType.STABLE)
 publishMods {
     dryRun = providers.environmentVariable("CURSEFORGE_TOKEN").getOrNull() == null
-    changelog = providers.environmentVariable("CHANGELOG").orElse("dryrun")
+    changelog = createChangelog()
     version = mod_version
-    type = getReleaseType(relType)
+    type = releaseType
     file = jar.archiveFile
     displayName = "${mod_name} ${mod_version} MC-${minecraft_version}"
     modLoaders.add("neoforge")
@@ -221,9 +248,6 @@ publishMods {
         announcementTitle = "Download from Curseforge"
         server = true
         client = true
-//        optional {
-//            slug = "patchouli"
-//        }
     }
 
     modrinth {
@@ -231,10 +255,6 @@ publishMods {
         accessToken = providers.environmentVariable("MODRINTH_TOKEN")
         minecraftVersions.add(minecraft_version)
         announcementTitle = "Download from Modrinth"
-//        optional {
-//            id = "nU0bVIaL"
-//            slug = "patchouli"
-//        }
     }
 
     discord {
