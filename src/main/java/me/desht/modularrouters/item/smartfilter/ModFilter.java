@@ -1,10 +1,10 @@
 package me.desht.modularrouters.item.smartfilter;
 
+import me.desht.modularrouters.api.matching.IItemMatcher;
 import me.desht.modularrouters.container.AbstractSmartFilterMenu;
 import me.desht.modularrouters.container.ModFilterMenu;
 import me.desht.modularrouters.core.ModDataComponents;
 import me.desht.modularrouters.core.ModItems;
-import me.desht.modularrouters.api.matching.IItemMatcher;
 import me.desht.modularrouters.logic.filter.matchers.ModMatcher;
 import me.desht.modularrouters.util.MFLocator;
 import me.desht.modularrouters.util.ModNameCache;

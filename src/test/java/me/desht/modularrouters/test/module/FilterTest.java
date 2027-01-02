@@ -2,7 +2,7 @@ package me.desht.modularrouters.test.module;
 
 import me.desht.modularrouters.core.ModDataComponents;
 import me.desht.modularrouters.core.ModItems;
-import me.desht.modularrouters.logic.settings.*;
+import me.desht.modularrouters.logic.settings.RelativeDirection;
 import me.desht.modularrouters.test.RouterTestHelper;
 import me.desht.modularrouters.test.RouterTestHelper.ModuleSettingsBuilder;
 import net.minecraft.gametest.framework.GameTest;

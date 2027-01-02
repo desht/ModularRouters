@@ -1,6 +1,5 @@
 package me.desht.modularrouters.client.gui.filter;
 
-import com.google.common.collect.Lists;
 import me.desht.modularrouters.client.gui.filter.Buttons.DeleteButton;
 import me.desht.modularrouters.client.gui.widgets.button.BackButton;
 import me.desht.modularrouters.client.util.ClientUtil;

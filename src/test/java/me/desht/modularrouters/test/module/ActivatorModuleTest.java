@@ -2,7 +2,6 @@ package me.desht.modularrouters.test.module;
 
 import me.desht.modularrouters.core.ModDataComponents;
 import me.desht.modularrouters.core.ModItems;
-import me.desht.modularrouters.logic.compiled.CompiledActivatorModule;
 import me.desht.modularrouters.logic.compiled.CompiledActivatorModule.ActionType;
 import me.desht.modularrouters.logic.compiled.CompiledActivatorModule.ActivatorSettings;
 import me.desht.modularrouters.logic.compiled.CompiledActivatorModule.EntityMode;

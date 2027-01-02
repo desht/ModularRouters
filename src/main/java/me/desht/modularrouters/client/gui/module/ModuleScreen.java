@@ -47,7 +47,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.apache.commons.lang3.Range;
 import org.lwjgl.glfw.GLFW;
 
-import java.util.*;
+import java.util.EnumMap;
+import java.util.Optional;
 
 import static me.desht.modularrouters.client.util.ClientUtil.xlate;
 

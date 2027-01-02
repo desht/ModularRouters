@@ -21,15 +21,9 @@ import me.desht.modularrouters.item.module.adapter.TargetedModuleAdapter;
 import me.desht.modularrouters.item.smartfilter.SmartFilterItem;
 import me.desht.modularrouters.logic.compiled.CompiledModule;
 import me.desht.modularrouters.logic.filter.matchers.SimpleItemMatcher;
-import me.desht.modularrouters.logic.settings.ModuleFlags;
-import me.desht.modularrouters.logic.settings.ModuleSettings;
-import me.desht.modularrouters.logic.settings.ModuleTermination;
-import me.desht.modularrouters.logic.settings.RedstoneBehaviour;
-import me.desht.modularrouters.logic.settings.RelativeDirection;
+import me.desht.modularrouters.logic.settings.*;
 import me.desht.modularrouters.util.MFLocator;
-
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -48,9 +42,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
-
 import net.neoforged.neoforge.common.CommonHooks;
 
 import javax.annotation.Nonnull;
