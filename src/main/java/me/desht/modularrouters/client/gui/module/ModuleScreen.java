@@ -119,7 +119,7 @@ public class ModuleScreen extends AbstractContainerScreen<ModuleMenu> implements
         whiteListButton = addToggleButton(7, 75, settings.flags().whiteList(), "whitelist", 0, 32);
         matchDamageButton = addToggleButton(7, 93, settings.flags().matchDamage(), "match_damage", 32, 32);
         matchCompButton = addToggleButton(25, 75, settings.flags().matchComponents(), "match_components", 64, 32);
-        matchItemTagButton = addToggleButton(25, 93, settings.flags().matchComponents(), "match_item_tag", 96, 32);
+        matchItemTagButton = addToggleButton(25, 93, settings.flags().matchItemTags(), "match_item_tag", 96, 32);
         matchAllButton = addToggleButton(45, 75, settings.flags().matchAllItems(), "match_all", 208, 16);
 
         terminationButton = addRenderableWidget(new TerminationButton(leftPos + 45, topPos + 93, settings.termination()));
